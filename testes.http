@@ -11,7 +11,11 @@ GET http://localhost:1234/usuario
 Accept: application/json
 
 ### Listar autores
-GET http://localhost:1234/autor/
+GET http://localhost:1234/autor/6af8fd6daae1bf36ae9070e1
+Accept: application/json
+
+//Filtrar pessoa por CPF
+GET http://localhost:1234/pessoa/cpf/242.342.342-34
 Accept: application/json
 
 ### Listar atores
@@ -44,22 +48,43 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "nomeArtistico": "Autor de Teste",
+  "_id": "",
+  "nomeArtistico": "MANUELA DIAS",
   "versoesNovelas": [],
   "pessoa":
   {
-    "CPF": "641.122.470-60",
-    "nomeCompleto": "Pessoa de Teste",
-    "dataNascimento": "1990-05-15",
-    "cidadeNatal": "Rio de Janeiro",
-    "UF": "RJ",
-    "genero": "AMBOS",
-    "etnia": "INDÍGENA",
-    "faixaEtaria": "De 31 a 40 anos",
+    "_id": "",
+    "CPF": "307.877.550-01",
+    "nomeCompleto": "MANUELA DIAS",
+    "dataNascimento": "1977-04-11",
+    "dataFalecimento": "",
+    "cidadeNatal": "SALVADOR",
+    "UF": "BA",
+    "genero": "FEMININO",
+    "etnia": "BRANCO(A)",
+    "faixaEtaria": "De 41 a 50 anos",
     "faixaPeso": "De 50,01 kg a 100 kg",
-    "faixaEstatura": "1,51 m a 2,00 m"
+    "faixaEstatura": "1,51 m a 2,00 m",
+    "imagemFoto": "C:\\fakepath\\Captura de tela 2026-11-21 132046.png",
+    "imagemUpload": null
   }
 }
+
+### Upload da imagem do Autor
+PATCH http://localhost:1234/autor/6b0229246a4c1165653a4f05/imagem
+Content-Type: multipart/form-data; boundary=----WebKitFormBoundary123456
+
+------WebKitFormBoundary123456
+Content-Disposition: form-data; name="imagem"; filename="teste.jpg"
+Content-Type: image/jpeg
+
+< ./imagens/teste.jpg
+------WebKitFormBoundary123456--
+
+
+### Recuperar fotografia do Autor
+GET http://localhost:1234/autor/6af8fd6daae1bf36ae9070e1/imagem
+
 
 ### Cadastrar ator
 POST http://localhost:1234/ator

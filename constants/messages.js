@@ -10,6 +10,7 @@ module.exports =
     {
         INEXISTENT_DATA: campo => `${campo} inexistente.`,
         NOT_FOUND: "Registro não encontrado.",
+        CPF_NOT_FOUND: "Pessoa não encontrada.",
         REQUIRED_FIELD: campo => `${campo} obrigatório.`,
         INVALID_RANGE: (campoInicial, campoFinal) => `${campoInicial} não deve ser maior que ${campoFinal}.`,
         DIFFERENT: (campo1, campo2) => `${campo1} deve ser diferente de ${campo2}.`,

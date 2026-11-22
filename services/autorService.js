@@ -1,8 +1,9 @@
-const Autor         = require("../models/Autor");
-const Pessoa        = require("../models/Pessoa");
-const MENSAGENS     = require("../constants/messages");
-const mongoose      = require("mongoose");
-const pessoaService = require("../services/pessoaService");
+const Autor          = require("../models/Autor");
+const MENSAGENS      = require("../constants/messages");
+const mongoose       = require("mongoose");
+const pessoaService  = require("../services/pessoaService");
+const imagemService  = require("../services/imagemService");
+const diretoryOption = "AUTOR";
 
 async function getAll()
 {
@@ -11,9 +12,30 @@ async function getAll()
 
 async function get(_id)
 {
-    const registro = await Autor.findById(_id).populate("pessoa").populate("versoesNovelas");
+    let registro = await Autor.findById(_id).populate("pessoa").populate("versoesNovelas");
     if (!registro) { throw new Error(MENSAGENS.COMMON.NOT_FOUND); }
+    //registro.pessoa.imagemFoto = imagemService.getDirectory(diretoryOption);
     return registro;
+}
+
+async function getImage(_id)
+{
+    const autor = await Autor.findById(_id).populate("pessoa");
+
+    if (!autor) { throw new Error("Autor não encontrado."); }
+    if (!autor.pessoa) { throw new Error("Pessoa associada não encontrada."); }
+
+    const imagemFoto = autor.pessoa.imagemFoto;
+    if (!imagemFoto) { throw new Error("Autor não possui fotografia cadastrada."); }
+
+    const path = require("path");
+
+    const caminhoImagem = path.join(
+        imagemService.getDirectory(diretoryOption),
+        path.basename(imagemFoto)
+    );
+
+    return caminhoImagem;
 }
 
 async function save(dados)
@@ -43,22 +65,25 @@ async function save(dados)
             if (nomeArtisticoExistente != null) { throw new Error(MENSAGENS.AUTOR.NOME_ARTISTICO_DUPLICATE); }
 
             // inclusão/atualização do documento "pessoa"
-            const _pessoaService = await pessoaService.save(dados.pessoa, session);
+            let _pessoaService = await pessoaService.save(dados.pessoa, session);
             if (_pessoaService.resultado == null) { throw new Error(_pessoaService.message); }
            
             // inclusão/atualização do documento "autor"
-            registro.pessoa         = _pessoaService.resultado._id;
-            registro.nomeArtistico  = dados.nomeArtistico;
-            registro.versoesNovelas = dados.versoesNovelas;
-            await registro.save({ session });
+			registro.pessoa         = _pessoaService.resultado._id;
+			registro.nomeArtistico  = dados.nomeArtistico;
+			registro.versoesNovelas = dados.versoesNovelas;
 
-            resultado = { status: 201, message: MENSAGENS.SUCCESS.SAVED, resultado: registro };
+			await registro.save({ session });
+
+			// A imagem será enviada posteriormente pelo endpoint específico
+
+			resultado = { status: 201, mensagem: MENSAGENS.SUCCESS.SAVED, registro };
         });
     }
     catch (err)
     {
         let [ _status, _message ] = (err.code === 11000) ? [ 409, "Registro duplicado." ]: [ 400, err.message ];
-        resultado = { status: _status, message: _message, resultado: null };
+        resultado = { status: _status, mensagem: _message, registro: null };
     }
     finally
     {
@@ -68,26 +93,71 @@ async function save(dados)
     return resultado;
 }
 
-async function remove(_id)
+async function saveImage(_id, arquivo)
 {
-    const session = await mongoose.startSession();
+    let resultado;
+    const autor = await Autor.findById(_id);
+
+    if (!autor) { throw new Error("Autor não encontrado."); }
+    const pessoa = await pessoaService.get(autor.pessoa);
+    if (!pessoa) { throw new Error("Pessoa associada não encontrada."); }
+    const imagemAnterior = pessoa.imagemFoto;
+
+    // Salva o arquivo físico e obtém seu caminho relativo
+    const novoCaminho = await imagemService.save(arquivo, diretoryOption);
 
     try
     {
-        let autor;
+        // Atualiza o caminho da imagem no documento de pessoa
+        pessoa.imagemFoto = novoCaminho;
+        await pessoa.save();
+		resultado = { status: 200, mensagem: MENSAGENS.SUCCESS.SAVED, registro: pessoa };
+    }
+    catch (erro)
+    {
+        // Compensação: remove a imagem nova se o MongoDB falhar
+        await imagemService.remove(novoCaminho, diretoryOption).catch(() => {});
+        throw erro;
+		resultado = { status: 400, mensagem: err.message, registro: null };
+    }
 
+    // Remove a imagem anterior somente após persistir a nova
+    if (imagemAnterior)
+    {
+        await imagemService.remove(imagemAnterior, diretoryOption)
+                .catch((erro) => { console.error("Falha ao remover imagem anterior: ", erro); });
+    }
+
+    return resultado;
+}
+
+async function remove(_id)
+{
+    const session = await mongoose.startSession();
+    let autor;
+    let _imagemFoto = null;
+
+    try
+    {
         await session.withTransaction(async () =>
         {
-            autor = await Autor.findById(_id).session(session);
+            autor = await Autor.findById(_id).populate("pessoa").session(session);
             if (!autor) { throw new Error(MENSAGENS.COMMON.NOT_FOUND); }
 
-            // excluindo a pessoa associada ao autor
-            const resultadoPessoa = await pessoaService.remove(autor.pessoa, session);
+            // Guardar o caminho antes de excluir documento de pessoa
+            _imagemFoto = autor.pessoa.imagemFoto;
+
+            // Excluindo documento de pessoa associada ao de autor
+            const resultadoPessoa = await pessoaService.remove(autor.pessoa._id, session);
+
             if (!resultadoPessoa.resultado) { throw new Error(resultadoPessoa.message); }
 
-            // excluindo o autor
+            // Excluindo autor
             await Autor.findByIdAndDelete(_id, { session });
         });
+
+        // A transação já foi confirmada
+        await imagemService.remove(_imagemFoto, diretoryOption);
 
         return { status: 200, message: MENSAGENS.SUCCESS.DELETED, resultado: autor };
     }
@@ -97,4 +167,4 @@ async function remove(_id)
     }
 }
 
-module.exports = { getAll, get, save, remove };
+module.exports = { getAll, get, getImage, save, saveImage, remove };

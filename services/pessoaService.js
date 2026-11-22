@@ -1,11 +1,59 @@
 const ENUMS     = require("../constants/ENUMS");
 const Pessoa    = require("../models/Pessoa");
 const MENSAGENS = require("../constants/messages");
-const mongoose  = require("mongoose");
 
 async function getAll()
 {
     return await Pessoa.find();
+}
+
+// Validação do CPF
+function validarCPF(cpf)
+{
+    cpf = String(cpf).replace(/\D/g, "");
+
+    if (cpf.length !== 11) return false;
+
+    // Rejeita CPFs com todos os dígitos iguais
+    if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+    let soma = 0;
+
+    // Primeiro dígito verificador
+    for (let i = 0; i < 9; i++)
+    {
+        soma += Number(cpf[i]) * (10 - i);
+    }
+
+    let resto = (soma * 10) % 11;
+    let digito1 = resto === 10 ? 0 : resto;
+
+    if (digito1 !== Number(cpf[9])) return false;
+
+    soma = 0;
+
+    // Segundo dígito verificador
+    for (let i = 0; i < 10; i++)
+    {
+        soma += Number(cpf[i]) * (11 - i);
+    }
+
+    resto = (soma * 10) % 11;
+    let digito2 = resto === 10 ? 0 : resto;
+
+    return digito2 === Number(cpf[10]);
+}
+
+// Consulta pessoa pelo CPF
+async function getByCPF(cpf)
+{
+    let resultado; let _status = 200;
+
+    //cpf = String(cpf).replace(/\D/g, "");
+    /*if (!validarCPF(cpf)) { _status = 400; throw new Error("CPF inválido."); }*/
+    const pessoa = await Pessoa.findOne({ CPF: cpf });
+    resultado = (!pessoa) ? { status: 404, mensagem: MENSAGENS.COMMON.CPF_NOT_FOUND } : { status: _status, registro: pessoa };
+    return resultado;
 }
 
 async function get(_id)
@@ -75,8 +123,8 @@ async function save(dados, session = null)
         registro.faixaEtaria     = dados.faixaEtaria;
         registro.faixaPeso       = dados.faixaPeso;
         registro.faixaEstatura   = dados.faixaEstatura;
-        registro.imagemFoto      = dados.imagemFoto;
-        registro.imagemUpload    = dados.imagemUpload;
+        registro.imagemFoto      = (!dados.imagemFoto || dados.imagemFoto == "") ? null : dados.imagemFoto;
+
         await registro.save({ session });
 
         resultado = { status: 201, message: MENSAGENS.SUCCESS.SAVED, resultado: registro };
@@ -100,16 +148,6 @@ async function remove(_id, session = null)
     return { message: MENSAGENS.SUCCESS.DELETED, resultado: registro };
 }
 
-async function getIdade(dataNascimento, dataFalecimento = null)
-{
-    const nascimento = new Date(dataNascimento);
-    const referencia = dataFalecimento ? new Date(dataFalecimento) : new Date();
-    let idade = referencia.getFullYear() - nascimento.getFullYear();
-    const mes = referencia.getMonth() - nascimento.getMonth();
-    if (mes < 0 || (mes === 0 && referencia.getDate() < nascimento.getDate())) { idade--; }
-    return idade;
-}
-
 async function getFaixaEtaria(dataNascimento, dataFalecimento = null)
 {
     const nascimento = new Date(dataNascimento);
@@ -122,29 +160,96 @@ async function getFaixaEtaria(dataNascimento, dataFalecimento = null)
     return faixaEtaria;
 }
 
-/*function validateFaixaEtariaOLD(faixaEtaria, dataNascimento, dataFalecimento = null)
+async function saveImage(id, arquivo, specialtyOption)
 {
-    const idade = getIdade(dataNascimento, dataFalecimento);
-    switch (faixaEtaria)
+    let profissional = null;
+    let mensagem     = null;
+    let nomeFolder   = null;
+
+    switch (specialtyOption)
     {
-        case FAIXA_ETARIA.ATE10:       return (idade <= 10);
-        case FAIXA_ETARIA.ENTRE11_20:  return (idade >= 11 && idade <= 20);
-        case FAIXA_ETARIA.ENTRE21_30:  return (idade >= 21 && idade <= 30);
-        case FAIXA_ETARIA.ENTRE31_40:  return (idade >= 31 && idade <= 40);
-        case FAIXA_ETARIA.ENTRE41_50:  return (idade >= 41 && idade <= 50);
-        case FAIXA_ETARIA.ENTRE51_60:  return (idade >= 51 && idade <= 60);
-        case FAIXA_ETARIA.ENTRE61_70:  return (idade >= 61 && idade <= 70);
-        case FAIXA_ETARIA.ENTRE71_80:  return (idade >= 71 && idade <= 80);
-        case FAIXA_ETARIA.ENTRE81_90:  return (idade >= 81 && idade <= 90);
-        case FAIXA_ETARIA.ENTRE91_100: return (idade >= 91 && idade <= 100);
-        default:                       return false;
+        case 'AUTOR': profissional = await Autor.findById(id);
+                      mensagem = "Autor não encontrado."; nomeFolder = "autores";
+                      break;
+
+        case 'ATOR':  profissional = await Ator.findById(id);
+                      mensagem = "Ator não encontrado."; nomeFolder = "atores";
+                      break;
     }
-}*/
-async function validateFaixaEtaria(faixaEtaria, dataNascimento, dataFalecimento = null)
-{
-    const faixaEtariaAtual = await getFaixaEtaria(dataNascimento, dataFalecimento);
-    if (faixaEtariaAtual == null) return false;
-    return (faixaEtaria == faixaEtariaAtual.descricao);
+
+    if (!profissional)
+    {
+        await fs.unlink(arquivo.path).catch(() => {});
+        throw new Error(mensagem);
+    }
+
+    // Excluir fotografia anterior, se existir
+    if (profissional.pessoa.imagemFoto)
+    {
+        const anterior = path.basename(profissional.pessoa.imagemFoto);
+        await fs.unlink(path.join(DIRETORIO, anterior)).catch(() => {});
+    }
+
+    profissional.pessoa.imagemFoto = path.join("uploads", nomeFolder, arquivo.filename).replace(/\\/g, "/");
+    await profissional.save();
+
+    return profissional;
 }
 
-module.exports = { getAll, get, save, remove, getEnums };
+async function getImage(id, specialtyOption)
+{
+    let profissional = null;
+    let mensagem1    = null;
+    let mensagem2    = null;
+
+    switch (specialtyOption)
+    {
+        case 'AUTOR': profissional = await Autor.findById(id);
+                      mensagem1 = "Autor não encontrado."; mensagem2 = "Autor não possui fotografia.";
+                      break;
+
+        case 'ATOR':  profissional = await Ator.findById(id);
+                      mensagem1 = "Ator não encontrado."; mensagem2 = "Autor não possui fotografia.";
+                      break;
+    }
+
+    if (!profissional) { throw new Error(mensagem1); }
+    if (!profissional.pessoa.imagemFoto) { throw new Error(mensagem2); }
+
+    return path.join(DIRETORIO, path.basename(profissional.pessoa.imagemFoto));
+}
+
+/*async function removeImage(id, specialtyOption)
+{
+    let profissional = null;
+    let mensagem1    = null;
+    let mensagem2    = null;
+
+    switch (specialtyOption)
+    {
+        case 'AUTOR': profissional = await Autor.findById(id);
+                      mensagem1 = "Autor não encontrado."; mensagem2 = "Autor não possui fotografia.";
+                      break;
+
+        case 'ATOR':  profissional = await Ator.findById(id);
+                      mensagem1 = "Ator não encontrado."; mensagem2 = "Autor não possui fotografia.";
+                      break;
+    }
+
+    if (!profissional) { throw new Error(mensagem1); }
+
+    // Excluir a fotografia física
+    if (profissional.pessoa.imagemFoto)
+    {
+        const arquivo = path.join(DIRETORIO, path.basename(profissional.pessoa.imagemFoto));
+        await fs.unlink(arquivo).catch((erro) => { if (erro.code !== "ENOENT") { throw erro; } });
+    }
+
+    // Excluir o documento MongoDB
+    await (specialtyOption == 'AUTOR') ? (Autor.findByIdAndDelete(id)) : (Ator.findByIdAndDelete(id));
+
+    return true;
+}*/
+
+
+module.exports = { getAll, get, getByCPF, save, remove, getEnums, saveImage, getImage };

@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Sistema de Remake de Novelas</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="../css/bootstrap_3_4_1.min.css">
+		<link rel="stylesheet" href="../css/site.css" />
+		<link rel="stylesheet" href="../css/site.min.css" />
+		<script src="../css/jquery_3_5_1.min.js"></script>
+		<script src="../css/bootstrap_3_4_1.min.js"></script>
+		<script src="../carga/autores.js"></script>
+		<script src="../carga/novelas.js"></script>
+		<script src="../carga/versoesNovelas.js"></script>
+		<script src="../carga/itens_combo.js"></script>
+		<style>
+			.campo_texto {
+				border: solid 1px black;
+				border-radius: 5px;
+				font-size: 12px;
+				height: 25px;
+				width: 135px;
+				padding: 5px;
+			}
+
+			.campo_texto_desabilitado {
+				border: solid 1px black;
+				border-radius: 5px;
+				font-size: 12px;
+				height: 25px;
+				padding: 5px;
+				color: black;
+				background-color: silver;
+			}
+
+			.campo_data {
+				border: solid 1px black;
+				border-radius: 5px;
+				font-size: 12px;
+				height: 25px;
+				width: 130px;
+				padding: 5px;
+			}
+
+			.combo {
+				border-color: black;
+				font-size: 12px;
+				height: 25px;
+				border-radius: 5px;
+				width: 100%;
+			}
+
+			.autocomplete {
+				position: relative;
+				display: inline-block;
+			}
+
+			.autocomplete-items {
+				position: relative;
+				border: solid 1px #a4a4a4;
+				border-bottom: none;
+				border-top: none;
+				z-index: 99; /*position the autocomplete items to be the same width as the container:*/
+				top: 100%;
+				left: 0;
+				right: 0;
+			}
+
+			.img_tamanho_normal {
+				width: 237px;
+				height: 300px;
+				border: solid 1px black;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="divNav"></div>
+		<div class="container body-content" style="margin-top:0px;height:500px;">
+			<center>
+				<div style="height:100%;margin-top:-20px;font-size:12px;width:900px;">
+					<h3 class="titulo">Cadastro de Autores</h3>
+					<form enctype="multipart/form-data" method="post">
+						<input type="hidden" id="Id" value="">
+						<input type="hidden" id="hidFaixaEtaria">
+						<input type="hidden" id="hidConteudoArquivo">
+						<div class="form-group" style="padding-top:10px;">
+							<div class="row" style="text-align:left;">
+								<div class="col-sm-4">
+									<div style="width:265px;">
+										<center>
+											<div style="padding:3px 0px 5px 0px;"><input type="file" id="fileFoto" style="width:106px;" value="Escolher foto" accept="image/*" /></div>
+											<img id="imgAutor" class=img_tamanho_normal />
+										</center>
+									</div>
+								</div>
+								<div class="col-sm-4">
+									<div class="row">
+										<div class="col-sm-12" style="padding-bottom:10px;">
+											<label for="txtNomeCompleto">Nome Completo:</label><br />
+											<input type="text" class="campo_texto" style="width:100%;" id="txtNomeCompleto" name="txtNomeCompleto" maxlength="100">
+										</div>
+									</div>
+									<div class="row">
+										<div class="col-sm-12" style="padding-bottom:13px;">
+											<label for="txtNomeArtistico">Nome Artístico:</label><br />
+											<input type="text" class="campo_texto" style="width:100%;" id="txtNomeArtistico" name="txtNomeArtistico" maxlength="100">
+										</div>
+									</div>
+									<div class="row">
+										<div class="row">
+											<div class="col-sm-6" style="padding: 0px 0px 10px 30px;">
+												<label for="txtDataNascimento">Data de Nascimento:</label><br>
+												<input type="date" class="campo_data" id="txtDataNascimento" name="txtDataNascimento">
+											</div>
+											<div class="col-sm-6" style="padding: 0px 0px 10px 10px;">
+												<label for="cboGenero">Gênero:</label><br>
+												<select id="cboGenero" class="combo" style="width:130px;"></select>
+											</div>
+										</div>
+										<div class="col-sm-12" style="padding-bottom:10px;">
+											<fieldset style="border:solid 1px; border-radius:5px; padding:0px 20px 10px 20px;">
+												<legend style="font-weight:bold; font-size:13px; width:90px; padding:2px; border:solid 0px;"> Naturalidade: </legend>
+												<div class="row" style="padding:0px 5px 0px 5px; margin-top:-15px;">
+													<div class="col-sm-12" style="padding:1px 0px 10px 0px;text-align:left;">
+														<label for="cboUF">UF:</label><br>
+														<select id="cboUF" class="combo"></select>
+													</div>
+												</div>
+												<div class="row" style="padding:0px 5px 0px 5px; margin-top:-15px;">
+													<div class="col-sm-12" style="padding:1px 0px 10px 0px;text-align:left;width:100%;">
+														<label for="cboCidadeNatal">Cidade:</label><br>
+														<div id="divCidadeNatal"></div>
+													</div>
+												</div>
+											</fieldset>
+										</div>
+									</div>
+								</div>
+								<div class="col-sm-4">
+									<fieldset style="border:solid 1px; border-radius:5px; padding:20px; height:328px; overflow-y:auto;">
+										<legend style="font-weight:bold; font-size:13px; width:62px; margin-left:5px; padding:0px 3px 0px 3px; border:solid 0px;"> Novelas: </legend>
+										<div class="row" style="padding:0px;vertical-align:top;margin-top:-20px;">
+											<div class="col-sm-12" style="padding:0px;" id="divNovelas">
+											</div>
+										</div>
+									</fieldset>
+								</div>
+							</div>
+						</div>
+						<div class="form-group" style="text-align:center;margin-top:10px;padding-bottom:10px;">
+							<button type="button" class="btn btn-primary" style="width:100px;margin-right:15px;" id="btnSalvar">Salvar</button>
+							<button type="button" class="btn btn-primary" style="width:100px;margin-left:15px;" id="btnCancelar">Cancelar</button>
+						</div>
+					</form>
+				</div>
+			</center>
+			<div id="divRodape"></div>
+		</div>
+
+		<script src="../js/funcoes_gerais.js"></script>
+		<script>
+			function getAutor(id)
+			{
+				if (id != "")
+				{
+					jQuery.ajax
+					({
+						type: "GET",
+						contentType: "json",
+						url: URL + "autor/" + id,
+						async: false,
+						success: function (data)
+						{
+							debugger;
+							$("#Id").val(data._id);
+							$("#txtNomeCompleto").val(data.pessoa.nomeCompleto);
+							$("#txtNomeArtistico").val(data.nomeArtistico);
+							$("#txtDataNascimento").val(data.pessoa.dataNascimento);
+							$("#cboGenero").val(data.pessoa.genero);
+							$("#cboUF").val(data.pessoa.UF);
+							getCidades($("#cboUF").val());
+							$("#cboCidadeNatal").val(data.pessoa.cidadeNatal.trim());
+							if (data.pessoa.imagemFoto != "")
+								$("#imgAutor").attr("src", "../imagens/Autores/" + data.pessoa.imagemFoto);
+
+							var listaNovelas = "";
+							listaNovelas += "<ul style='padding-left:20px;'>";
+							for (var i = 0; i < data.versoesNovelas.length; i++)
+							{
+								//var dadosVersoesNovelas = data.versoesNovelas[i].split('|');
+								listaNovelas += "<li><a href='#' style='font-weight:bold;color:black;'>" + data.versoesNovelas[i].versaoOriginal.tituloOriginal + " (" + data.versoesNovelas[i].dataLancamento + ")</a></li>";
+							}
+							listaNovelas += "</ul>";
+							$("#divNovelas").html(listaNovelas);
+						},
+						error: function (e)
+						{
+							console.log(e);
+						},
+					});
+				}
+			}
+
+			function preencherCombo(opcao)
+			{
+				var idCombo = "";
+				var v_option = new Option("-- Selecione --", "");
+				if (opcao == 6)
+				{
+					jQuery.ajax
+					({
+						type: "GET",
+						dataType: "json",
+						url: "https://servicodados.ibge.gov.br/api/v1/localidades/estados/",
+						async: false,
+						success: function (data)
+						{
+							$("#cboUF").append(v_option);
+							for (var i = 0; i < data.length; i++)
+							{
+								v_option = new Option(data[i].sigla + " - " + data[i].nome.toUpperCase(), data[i].sigla);
+								$("#cboUF").append(v_option);
+							}
+							v_option = new Option("EXTERIOR", "EXTERIOR");
+							$("#cboUF").append(v_option);
+						},
+						error: function (data) { },
+					});
+				}
+				else
+				{
+					var itens;
+					switch (opcao)
+					{
+						case 1: idCombo = "cboGenero";  itens = itensComboGeneros; break;
+						case 2: idCombo = "cboEtnia";  itens = itensComboEtnias; break;
+						case 3: idCombo = "cboFaixaEtaria";   itens = itensComboFaixasEtarias; break;
+						case 4: idCombo = "cboFaixaPeso";  itens = itensComboFaixasPeso; break;
+						case 5: idCombo = "cboFaixaEstatura"; itens = itensComboFaixasEstatura; break;
+					}
+					$("#" + idCombo).append(v_option);
+					for (var i = 0; i < itens.length; i++)
+					{
+						var dadosItem = itens[i].split('|');
+						v_option = new Option(dadosItem[1], dadosItem[0]);
+						$("#" + idCombo).append(v_option);
+					}
+				}
+			}
+
+			function montarComboGenero()
+			{
+				var resultado = "";
+				resultado += "<select class='combo' style='width:130px;' id='cboGenero'>";
+				resultado += "<option value=''>-- Selecione --</option>";
+				for (var i = 0; i < itensComboGeneros.length; i++)
+				{
+					var dados = itensComboGeneros[i].split('|');
+					resultado += "<option value='" + dados[0] + "'>" + dados[1] + "</option>";
+				}
+				resultado += "</select>";
+				return resultado;
+			}
+
+			function montarComboUF()
+			{
+				var v_URL = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/";
+				var v_option = new Option("-- Selecione --", "");
+				$("#cboUF").append(v_option);
+				jQuery.ajax
+				({
+					type: "GET",
+					dataType: "json",
+					url: v_URL,
+					async: false,
+					success: function (data)
+					{
+						for (var i = 0; i < data.length; i++)
+						{
+							v_option = new Option(data[i].sigla + " - " + data[i].nome.toUpperCase(), data[i].sigla);
+							$("#cboUF").append(v_option);
+						}
+						v_option = new Option("EXTERIOR", "EXTERIOR");
+						$("#cboUF").append(v_option);
+					},
+					error: function (data) { },
+				});
+			}
+
+			function getCidades(p_UF)
+			{
+				if (p_UF == "EXTERIOR")
+					$("#divCidadeNatal").html("<input type='text' id='cboCidadeNatal' name='cboCidadeNatal' class='campo_texto' style='width:100%;'>");
+				else
+				{
+					$("#divCidadeNatal").html("<select id='cboCidadeNatal' class='combo'></select>");
+					$("#cboCidadeNatal option").remove();
+					jQuery.ajax
+					({
+						type: "GET",
+						dataType: "json",
+						url: "https://servicodados.ibge.gov.br/api/v1/localidades/estados/" + p_UF + "/municipios",
+						async: false,
+						success: function (data)
+						{
+							var v_option = new Option("-- Selecione --", "");
+							$("#cboCidadeNatal").append(v_option);
+							if (data.length == 0)
+								$("#cboCidadeNatal").prop("disabled", true);
+							else
+							{
+								for (var i = 0; i < data.length; i++)
+								{
+									v_option = new Option(data[i].nome.toUpperCase(), data[i].nome.toUpperCase());
+									$("#cboCidadeNatal").append(v_option);
+								}
+								$("#cboCidadeNatal").index(0);
+								$("#cboCidadeNatal").focus();
+							}
+						},
+						error: function (data) { },
+					});
+				}
+			}
+
+			function uploadFoto(input)
+			{
+				if (input.value == "")
+				{
+					alert("É necessário selecionar uma imagem.");
+					return;
+				}
+				var reader = new FileReader();
+				reader.onload = function (e)
+				{
+					$("#imgAutor").attr("src", e.target.result);
+					$("#hidConteudoArquivo").val(e.target.result);
+				};
+				reader.readAsDataURL(input.files[0]);
+			}
+
+			function setAutor()
+			{
+				var typeAJAX = "POST";
+				var ID = 0;
+				if ($("#Id").val() != "")
+				{
+					typeAJAX = "PUT";
+					ID = parseInt($("#Id").val());
+				}
+				if ($("#txtNomeCompleto").val().trim() == "")
+				{
+					alert("É necessário preencher o nome completo.");
+					$("#txtNomeCompleto").focus();
+					return;
+				}
+				if ($("#txtNomeArtistico").val().trim() == "")
+				{
+					alert("É necessário preencher o nome popular.");
+					$("#txtNomeArtistico").focus();
+					return;
+				}
+				if ($("#cboGenero").val() == 0)
+				{
+					alert("É necessário preencher o gênero.");
+					$("#cboGenero").focus();
+					return;
+				}
+				if ($("#txtDataNascimento").val() == "")
+				{
+					alert("É necessário preencher a data de nascimento.");
+					$("#txtDataNascimento").focus();
+					return;
+				}
+				if ($("#cboCidadeNatal").val() == "")
+				{
+					alert("É necessário preencher a cidade natal.");
+					$("#cboCidadeNatal").focus();
+					return;
+				}
+
+				var dados =
+				{
+					"Id": ID,
+					"NomeCompleto": $("#txtNomeCompleto").val().trim(),
+					"NomeArtistico": $("#txtNomeArtistico").val().trim(),
+					"Genero": $("#cboGenero").val(),
+					"DataNascimento": $("#txtDataNascimento").val(),
+					"CidadeNatal": $("#cboCidadeNatal").val().trim(),
+					"UF": $("#cboUF").val(),
+					"QtdVersoesNovelas": "0",
+					"ImagemFoto": $("#fileFoto").val(),
+					"ImagemUpload": $("#hidConteudoArquivo").val()
+				};
+				debugger;
+
+				$.ajax({
+					type: typeAJAX,
+					contentType: "application/json",
+					url: URL + "autor/" + (typeAJAX == "PUT" ? ID : ""),
+					data: JSON.stringify(dados),
+					async: false,
+					success: function (data)
+					{
+						if (data.id <= 0)
+							alert("Erro interno - não foi possível o cadastro!");
+						else
+						{
+							alert("Operação realizada com sucesso.");
+							window.location.href = "listagem.html";
+						}
+					},
+					error: function (e)
+					{
+						console.log(e.message);
+						alert("Erro interno - não foi possível o cadastro!");
+					}
+				});
+			}
+
+			function uploadImagem()
+			{
+				if (event.target.files != null && event.target.files.length != 0)
+				{
+					var arquivoSelecionado = event.target.files[0];
+					var formData = new FormData();
+					formData.append("minhaImagem", arquivoSelecionado);
+					var xhr = new XMLHttpRequest();
+					xhr.open("POST", "/Autor/post", true);
+					xhr.send(formData);
+				}
+			}
+
+			$("#cboUF").change(function () { getCidades(this.value); });
+
+			$("#btnSalvar").click(function () { setAutor(); });
+
+			$("#btnCancelar").click(function () { window.location.href = "listagem.html"; });
+
+			$("input[type=file]").on("change", function () { uploadFoto(this); });
+
+			$(document).ready(function ()
+			{
+				$("label").css("padding-left", "2px");
+				$("#divCidadeNatal").html("<select id='cboCidadeNatal' class='combo' style='width:100%;' disabled></select>");
+				preencherCombo(1);
+				preencherCombo(6);
+				$("#imgAutor").attr("src", "../imagens/SEM_FOTO.jpg");
+				if (window.location.href.indexOf('?') != -1)
+				{
+					var URL = window.location.href.split('?');
+					if (URL[1] !== undefined)
+						getAutor(URL[1].split('=')[1]);
+				}
+			});
+		</script>
+	</body>
+</html>

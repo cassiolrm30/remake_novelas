@@ -66,27 +66,100 @@ function GET(ID)
 	return resultado;
 }
 
-function SAVE(typeAJAX, request)	// Parei aqui
+function GETPESSOA(CPF)
 {
-	let response = { "dados": null, "mensagem": null };
-	debugger;
+	let resultado = { "dados": null, "mensagem": null };
+	jQuery.ajax
+	({
+		type: "GET",
+		dataType: "json",
+		url: URL + "pessoa/cpf/" + CPF,
+		async: false,
+		success: function (data)
+		{
+			//debugger;
+			if (data.status == 200)
+				resultado.dados = data.registro;
+			else
+				resultado.mensagem = data.mensagem;
+		},
+		error: function (e)
+		{
+			//debugger;
+			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
+		}
+	});
+	//debugger;
+	return resultado;
+}
+
+function SAVE(typeAJAX, request)
+{
+	let response = { "dados": null, "mensagem": null, "status": null };
+	//debugger;
 	$.ajax
 	({
 		type: typeAJAX,
 		contentType: "application/json",
-		url: URL + "autor/" + (typeAJAX == "PUT" ? request._id : ""),
+		url: URL + "autor/" + (typeAJAX == "PATCH" ? request._id : ""),
 		data: JSON.stringify(request),
 		async: false,
 		success: function (data)
 		{
-			response.dados = data;
+			//debugger;
+			response = { "dados": data.registro, "mensagem": data.mensagem, "status": data.status };
 		},
 		error: function (e)
 		{
-			console.log(e);
+			//console.log(e);
 			debugger;
-			response = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.responseText };
+			response = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.responseText, "status": 500 };
 		}
 	});
+	return response;
+}
+
+async function SAVEIMAGE(_id, imagemFoto)
+{
+    let response = { dados: null, mensagem: null };
+
+    if (!imagemFoto)
+    {
+        response.mensagem = "Nenhuma imagem selecionada.";
+        return response;
+    }
+
+    const formData = new FormData();
+
+    // imagemFoto deve ser um objeto File
+    formData.append("imagem", imagemFoto);
+
+    try
+    {
+		debugger;
+        const data = await $.ajax
+        ({
+            type: "PATCH",
+            url: URL + "autor/" + _id + "/imagem",
+            data: formData,
+
+            // Fundamental para o envio de arquivos
+            processData: false,
+            contentType: false,
+
+            success: function(data)
+            {
+				debugger;
+		        response = { dados: data.registro, mensagem: data.mensagem };
+				alert(response.mensagem);
+            }
+        });
+    }
+    catch (e)
+    {
+		debugger;
+        response = { dados: e, mensagem: "ERRO INTERNO:\n" + e.responseText };
+    }
+
 	return response;
 }
