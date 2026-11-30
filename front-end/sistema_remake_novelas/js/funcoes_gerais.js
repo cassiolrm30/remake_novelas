@@ -8,7 +8,6 @@ var v_qt_linhas = 1;
 var sentidosAscendente = [];
 var v_ascii_atual = 1;
 var v_pagina_atual = 1;
-var v_unicode_anterior;
 var v_unicode_atual;
 
 function MontarBarraNavegacao()
@@ -44,131 +43,6 @@ function MontarRodape()
 	resultado += "</div>";
 	$("#divRodape").html(resultado);
 }
-
-/*
-function getNovelas()
-{
-	var resultado = [];
-	jQuery.ajax
-	({
-		type: "get",
-		dataType: "json",
-		url: URL + "novela",
-		async: false,
-		success: function(data)
-		{
-			for (var i = 0; i < data.length; i++)
-				resultado.push( { "Id": data[i].id, "Titulo": data[i].titulo.toUpperCase(), "AutorOriginal": data[i].autorOriginal, "AutorAtual": data[i].autorAtual } );
-		},
-		error: function(data) { },
-	});
-	novelas = novelas.sort((a, b) => { if (a.titulo <= b.titulo) { return -1; }});
-	for (let i = 0; i < novelas.length; i++)
-		resultado.push( { "Id": novelas[i].id, "Titulo": novelas[i].titulo.toUpperCase(), "AutorOriginal": novelas[i].autorOriginal, "AutorAtual": novelas[i].autorAtual } );
-	return resultado;
-}
-
-function getAtores()
-{
-	var resultado = [];
-	jQuery.ajax
-	({
-		type: "GET",
-		dataType: "json",
-		url: URL + "ator",
-		async: false,
-		success: function (data)
-		{
-			for (var i = 0; i < data.length; i++)
-				resultado.push({ "Id": data[i].id, "Nome": data[i].nomeArtistico.toUpperCase(), "ImagemFoto": data[i].imagemFoto });
-		},
-		error: function (data) { },
-	});
-	atores = atores.sort((a, b) => { if (a.nomeArtistico <= b.nomeArtistico) { return -1; }});
-	for (let i = 0; i < atores.length; i++)
-		resultado.push({ "Id": atores[i].id, "Nome": atores[i].nomeArtistico.toUpperCase(), "ImagemFoto": atores[i].imagemFoto });
-	return resultado;
-}
-
-function excluir(id, opcaoTela)
-{
-	if (confirm("Tem certeza que deseja excluir este registro?"))
-	{
-		var resultado = "";
-		var opcaoController = "";
-		switch (opcaoTela)
-		{
-			case 1: opcaoController = "autor"; 	dados = getAutores(); break;
-			case 2: opcaoController = "novela";	dados = getNovelas(); break;
-			case 3: opcaoController = "ator";	dados = getAtores();  break;
-        }
-		jQuery.ajax
-		({
-			type: "DELETE",
-			contentType: "json",
-			url: URL + opcaoController + "/excluir/" + id,
-			async: false,
-			success: function (data, status)
-			{
-				debugger;
-				if (status == "success")
-				{
-					for (var i = 0; i < dados.length; i++)
-					{
-						if (dados[i].Id == id) { dados.splice(i, 1); break; }
-					}
-					if (dados.length > 0)
-					{
-						var v_unicode = document.getElementsByClassName("aba selected")[0].id.replace("aba", "");
-						var v_unicodes_acentos = [];
-						switch (parseInt(v_unicode))	// vogais com acentos
-						{
-							case 65:
-							case 192:
-							case 193:
-							case 194: v_unicode = "65"; v_unicodes_acentos = [65, 192, 193, 194]; break;
-							case 69:
-							case 201:
-							case 202: v_unicode = "69"; v_unicodes_acentos = [69, 201, 202]; break;
-							case 73:
-							case 205: v_unicode = "73"; v_unicodes_acentos = [73, 205]; 	 break;
-							case 79:
-							case 211:
-							case 212: v_unicode = "79"; v_unicodes_acentos = [79, 211, 212]; break;
-							case 85:
-							case 218: v_unicode = "85"; v_unicodes_acentos = [85, 218]; 	 break;
-							default:  v_unicodes_acentos = [parseInt(v_unicode)]; 	 	 	 break;
-						}
-						// no caso de não haver mais registros com a inicial selecionada, remove-se a aba corrente e seleciona-se a primeira aba à esquerda
-						if (dados.filter(function (item) 
-										 {
-											return v_unicodes_acentos.includes(parseInt(item.Nome == null ? item.Titulo.charCodeAt(0) : item.Nome.charCodeAt(0)));
-										 }).length == 0)
-						{
-							$("#aba" + v_unicode).remove();
-							v_unicode = document.getElementsByClassName("aba")[0].id.replace("aba", "");
-						}
-						else
-							$(".aba").removeClass("selected");
-
-						v_qt_linhas = 1;
-						$("#aba" + v_unicode).addClass("selected");
-						tabela = document.getElementById($("#content table").prop("id"));
-						montarTabela(opcaoTela, parseInt(v_unicode));
-						resultado = "Dados excluídos com sucesso.";
-					}
-				}
-			},
-			error: function (e)
-			{
-				console.log(e);
-				resultado = e.responseText;
-			},
-		});
-		alert(resultado);
-	}
-}
-*/
 
 function getNovelas()
 {
@@ -287,11 +161,11 @@ function montarAbasPorLetraInicial()
 function montarTabela(p_opcao_tela, p_unicode)
 {
 	$("#tblListagem tr").remove(); // reinicializar a tabela
-	var linha = tabela.insertRow(0);
-	// Definindo o título da cada coluna da tabela
-	for (var i = 0; i < rotulos.length; i++)
+	let linha = tabela.insertRow(0);
+	// Definindo o tï¿½tulo da cada coluna da tabela
+	for (let i = 0; i < rotulos.length; i++)
 	{
-		var celulaTitulo = linha.insertCell(i);
+		let celulaTitulo = linha.insertCell(i);
 		celulaTitulo.id = "T" + (i+1);
 		celulaTitulo.className = (i == (rotulos.length-1))? "celulaAcoes" : "celulaTitulo";
 		celulaTitulo.innerHTML = rotulos[i];
@@ -305,9 +179,9 @@ function montarTabela(p_opcao_tela, p_unicode)
 	$(".celulaTitulo").click(function () { sortTable(this.cellIndex); });
 
 	// Definindo o corpo da tabela
-	var dados_filtrados = listagem.dados.filter(function (item)
+	let dados_filtrados = listagem.dados.filter(function (item)
 									   {
-											var filtro = (item.Nome == null ? item.Titulo.charCodeAt(0) : item.Nome.charCodeAt(0))
+											let filtro = (item.Nome == null ? item.Titulo.charCodeAt(0) : item.Nome.charCodeAt(0))
 											switch (p_unicode)	// vogais com acentos
 											{
 												case 65:
@@ -327,21 +201,20 @@ function montarTabela(p_opcao_tela, p_unicode)
 												default: return p_unicode == filtro;
 											}
 									   });
-	var v_qt_paginas    = (listagem.dados.length / v_qt_registros_por_pagina).toFixed(0);
-	debugger;
-	if (v_unicode_anterior != v_unicode_atual)
+	let v_qt_paginas    = (listagem.dados.length / v_qt_registros_por_pagina).toFixed(0);
+	if (p_unicode != v_unicode_atual)
 	{
 		v_pagina_atual = 1;
-		v_unicode_anterior = v_unicode_atual;
+		v_unicode_atual = p_unicode;
 	}
-	var pagina_inicio   = (v_pagina_atual - 1) * v_qt_registros_por_pagina;
-	var pagina_fim      = pagina_inicio + v_qt_registros_por_pagina;
-	var dadosPaginados  = dados_filtrados.slice(pagina_inicio, pagina_fim);
-	for (var i = 0; i < dadosPaginados.length; i++)
+	let pagina_inicio   = (v_pagina_atual - 1) * v_qt_registros_por_pagina;
+	let pagina_fim      = pagina_inicio + v_qt_registros_por_pagina;
+	let dadosPaginados  = dados_filtrados.slice(pagina_inicio, pagina_fim);
+	for (let i = 0; i < dadosPaginados.length; i++)
 	{
-		var celulas = [];
-		var linkEditar = "<a href='#' onclick=editar('" + dadosPaginados[i].Id + "');><img src='../imagens/editar.jpg' /></a>";
-		var linkExcluir = "<a href='#' onclick=excluir('" + dadosPaginados[i].Id + "', " + p_opcao_tela + ");><img src='../imagens/excluir.jpg' /></a>";
+		let celulas = [];
+		let linkEditar = "<a href='#' onclick=editar('" + dadosPaginados[i].Id + "');><img src='../imagens/editar.jpg' /></a>";
+		let linkExcluir = "<a href='#' onclick=excluir('" + p_opcao_tela.toString() + ";" + dadosPaginados[i].Id + "');><img src='../imagens/excluir.jpg' /></a>";
 		switch (p_opcao_tela)
 		{
 			// Tela de autores
@@ -353,7 +226,7 @@ function montarTabela(p_opcao_tela, p_unicode)
 					celulas.push(linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
 					break;
 			// Tela de novelas
-			case 2: var linkRemake = "<a href='#' onclick='criarRemake(" + dadosPaginados[i].Id + ");'><img src='../imagens/remake.jpg' /></a>";
+			case 2: let linkRemake = "<a href='#' onclick='criarRemake(" + dadosPaginados[i].Id + ");'><img src='../imagens/remake.jpg' /></a>";
 					celulas.push(dadosPaginados[i].Titulo + "|left");
 					celulas.push(dadosPaginados[i].AutorOriginal + "|left");
 					celulas.push((dadosPaginados[i].AutorAtual == null ? "-" : dadosPaginados[i].AutorAtual) + "|left");
@@ -371,21 +244,23 @@ function montarTabela(p_opcao_tela, p_unicode)
 		adicionarLinha(celulas);
 	}
 
-	// Definindo a linha da paginação
-	var linha = tabela.insertRow(dadosPaginados.length+1);
-	var celula = linha.insertCell(0);
+	// Definindo a linha da paginaï¿½ï¿½o
+	linha = tabela.insertRow(dadosPaginados.length+1);
+	let celula = linha.insertCell(0);
 	celula.className = "paginacao";
 	$("td.paginacao").prop("colspan", rotulos.length);
 	
-	var paginacao = "";
-	var v_qt_paginas = Math.trunc(dados_filtrados.length / v_qt_registros_por_pagina);
-	var v_resto  = (dados_filtrados.length % v_qt_registros_por_pagina) != 0 ? 1 : 0;
+	let paginacao = "";
+	v_qt_paginas = Math.trunc(dados_filtrados.length / v_qt_registros_por_pagina);
+	let v_resto  = (dados_filtrados.length % v_qt_registros_por_pagina) != 0 ? 1 : 0;
 	v_qt_paginas += v_resto;
 	if (v_qt_paginas <= 1)
 		paginacao += "<span style='padding:6px;'></span>";
 	else
 	{
-		for (var i = 1; i <= v_qt_paginas; i++)
+		if (v_qt_paginas > 35)
+			v_qt_paginas = 35;
+		for (let i = 1; i <= v_qt_paginas; i++)
 		{
 			if (i == v_pagina_atual)
 				paginacao += "<span class='pagina_atual'>" + v_pagina_atual + "</span>";
@@ -422,16 +297,16 @@ function adicionarLinha(celulas)
 function montarAbasListagemNovelas()
 {
 	/*
-	Códigos Decimais ASCII:
-	192 - "À"
-	193 - "Á"
-	194 - "Â"
-	201 - "É"
-	202 - "Ê"
-	205 - "Í"
-	211 - "Ó"
-	212 - "Ô"
-	218 - "Ú"
+	Cï¿½digos Decimais ASCII:
+	192 - "ï¿½"
+	193 - "ï¿½"
+	194 - "ï¿½"
+	201 - "ï¿½"
+	202 - "ï¿½"
+	205 - "ï¿½"
+	211 - "ï¿½"
+	212 - "ï¿½"
+	218 - "ï¿½"
 	*/
 	var resultado = "";
 	resultado += "<ul class='abas' type='none'>";
@@ -461,13 +336,13 @@ function sortTable(coluna)
 {
 	var rows, switching, i, x, y, shouldSwitch;
 	var switching = true;
-	// Prosseguir até que nenhuma troca seja feita
+	// Prosseguir atï¿½ que nenhuma troca seja feita
 	while (switching)
 	{
-		// Começar dizendo: nenhuma troca é feita
+		// Comeï¿½ar dizendo: nenhuma troca ï¿½ feita
 		switching = false;
 		rows = tabela.rows;
-		// Loop por todas as linhas da tabela (exceto a linha de cabeçalhos e de paginaçao)
+		// Loop por todas as linhas da tabela (exceto a linha de cabeï¿½alhos e de paginaï¿½ao)
 		for (i = 1; i < (rows.length - 2); i++)
 		{
 			shouldSwitch = false;
@@ -521,66 +396,65 @@ function editar(id)
 	window.location.href = "cadastro.html?Id=" + id;
 }
 
-function excluir(id, opcaoTela)
+/*async function excluirOLD(parametros)
 {
 	if (confirm("Tem certeza que deseja excluir este registro?"))
 	{
-		var resultado = "";
-		if (true) // se a exclusão foi sucessiva
+		const dados 	 = parametros.split(';');
+		const _opcaoTela = parseInt(dados[0]);
+		const _id        = dados[1];
+		const resposta   = await DELETE(_id);
+
+		// atualizar a listagem de autores
+		listagem = GETALL();
+		if (listagem.dados.length > 0)
 		{
-			for (var i = 0; i < listagem.dados.length; i++)
-			{
-				if (listagem.dados[i].Id == id)
-				{
-					listagem.dados.splice(i, 1);		
-					break;
-				}
-			}
-			if (listagem.dados.length > 0)
-			{
-				var v_unicode = document.getElementsByClassName("aba selected")[0].id.replace("aba", "");
-				var v_unicodes_acentos = [];
-				switch (parseInt(v_unicode))	// vogais com acentos
-				{
-					case 65:
-					case 192:
-					case 193:
-					case 194: v_unicode = "65"; v_unicodes_acentos = [65, 192, 193, 194]; break;
-					case 69:
-					case 201:
-					case 202: v_unicode = "69"; v_unicodes_acentos = [69, 201, 202]; break;
-					case 73:
-					case 205: v_unicode = "73"; v_unicodes_acentos = [73, 205]; 	 break;
-					case 79:
-					case 211:
-					case 212: v_unicode = "79"; v_unicodes_acentos = [79, 211, 212]; break;
-					case 85:
-					case 218: v_unicode = "85"; v_unicodes_acentos = [85, 218]; 	 break;
-					default:  v_unicodes_acentos = [parseInt(v_unicode)]; 	 	 	 break;
-				}
-				// no caso de não haver mais registros com a inicial selecionada, remove-se a aba corrente e seleciona-se a primeira aba à esquerda
-				if (listagem.dados.filter(function (item) 
-								 {
-									return v_unicodes_acentos.includes(parseInt(item.Nome == null ? item.Titulo.charCodeAt(0) : item.Nome.charCodeAt(0)));
-								 }).length == 0)
-				{
-					$("#aba" + v_unicode).remove();
-					v_unicode = document.getElementsByClassName("aba")[0].id.replace("aba", "");
-				}
-				else
-					$(".aba").removeClass("selected");
-
-				v_qt_linhas = 1;
-				$("#aba" + v_unicode).addClass("selected");
-				tabela = document.getElementById($("#content table").prop("id"));
-				montarTabela(opcaoTela, parseInt(v_unicode));
-				resultado = "Dados excluídos com sucesso.";
-			}
+			tabela = document.getElementById($("#content table").prop("id"));
+			v_ascii_inicio = listagem.dados[0].Nome.charCodeAt(0);
+			montarTabela(_opcaoTela, v_ascii_inicio);
 		}
-
-		alert(resultado);
+		else
+		{
+			alert("NÃ£o existem registros cadastrados.");
+			$("#tblListagem").empty();	// limpar a tabela
+		}
+		alert(resposta.message);
 	}
+}*/
+async function excluir(parametros)
+{
+    if (!confirm("Tem certeza que deseja excluir este registro?"))
+        return;
+
+    try
+    {
+        const dados      = parametros.split(';');
+        const _opcaoTela = parseInt(dados[0]);
+        const _id        = dados[1];
+        const resposta = await DELETE(_id); // executar exclusÃ£o no servidor
+
+        // atualizar a listagem de autores
+        listagem = GETALL();
+        if (listagem.dados.length > 0)
+        {
+			tabela = document.getElementById($("#content table").prop("id"));
+            v_ascii_inicio = listagem.dados[0].Nome.charCodeAt(0);
+            montarTabela(_opcaoTela, v_ascii_inicio);
+        }
+        else
+        {
+			alert("NÃ£o existem registros cadastrados.");
+			$("#tblListagem").empty();	// limpar a tabela
+        }
+        alert(resposta.mensagem || resposta.message || "Registro excluÃ­do com sucesso.");
+    }
+    catch (erro)
+    {
+        console.error("Erro ao excluir registro:", erro);
+        alert("NÃ£o foi possÃ­vel excluir o registro.\n" + erro.message);
+    }
 }
+
 
 function replaceAll(palavraOuFrase, antes, depois)
 {
@@ -609,6 +483,25 @@ function GETENUMS()
 			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
 		}
 	});
+	return resultado;
+}
+
+function formatoData()
+{
+	const data = new Date();
+	const formato = "aaaa-mm-dd-hh-nn-ss";
+	let resultado = formato;
+	const mes = ((data.getMonth() + 1 < 10 ? "0" : "")) + (data.getMonth() + 1).toString();
+	const dia = ((data.getDate() < 10 ? "0" : "")) + data.getDate().toString();
+	const hora = ((data.getHours() < 10 ? "0" : "")) + data.getHours().toString();
+	const minuto = ((data.getMinutes() < 10 ? "0" : "")) + data.getMinutes().toString();
+	const segundo = ((data.getSeconds() < 10 ? "0" : "")) + data.getSeconds().toString();
+	resultado = formato.replace("aaaa", data.getFullYear().toString());
+	resultado = resultado.replace("mm", mes);
+	resultado = resultado.replace("dd", dia);
+	resultado = resultado.replace("hh", hora);
+	resultado = resultado.replace("nn", minuto);
+	resultado = resultado.replace("ss", segundo);
 	return resultado;
 }
 

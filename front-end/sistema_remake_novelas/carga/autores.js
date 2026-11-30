@@ -11,40 +11,41 @@ autores.push( {"id":  "7", "nomeCompleto": "Cleide Freitas Alves Ferreira", 		  
 autores.push( {"id":  "8", "nomeCompleto": "João Emanuel Carneiro Silva", 			  "nomeArtistico": "João Emanuel Carneiro", "genero": "2", "dataNascimento": "1970-02-17", "cidadeNatal": "RIO DE JANEIRO", 		 "uf": "RJ", 		"versoesNovelas": [], "imagemFoto": null, 						 "imagemUpload": null} );
 autores.push( {"id":  "9", "nomeCompleto": "Gilberto Tumscitz Braga", 				  "nomeArtistico": "Gilberto Braga", 		"genero": "2", "dataNascimento": "1945-11-01", "cidadeNatal": "RIO DE JANEIRO", 		 "uf": "RJ", 		"versoesNovelas": [], "imagemFoto": null, 						 "imagemUpload": null} );
 autores.push( {"id": "10", "nomeCompleto": "Manoel Carlos Gonçalves de Almeida", 	  "nomeArtistico": "Manoel Carlos", 		"genero": "2", "dataNascimento": "1933-03-14", "cidadeNatal": "SÃO PAULO", 				 "uf": "SP", 		"versoesNovelas": [], "imagemFoto": "MANOEL_CARLOS.jpg", 		 "imagemUpload": null} );
-autores.push( {"id": "12", "nomeCompleto": "Autor Desconhecido", 					  "nomeArtistico": "Autor Desconhecido", 	"genero": "3", "dataNascimento": "1947-02-05", "cidadeNatal": "AMPARO DO SÃO FRANCISCO", "uf": "SE", 		"versoesNovelas": [], "imagemFoto": null, 						 "imagemUpload": null} );
-autores.push( {"id": "14", "nomeCompleto": "Autor Vindo da Importação", 			  "nomeArtistico": "Autor da Importação", 	"genero": "2", "dataNascimento": "1957-05-18", "cidadeNatal": "RIO DE JANEIRO", 		 "uf": "RJ", 		"versoesNovelas": [], "imagemFoto": null, 						 "imagemUpload": null} );
 autores.push( {"id": "15", "nomeCompleto": "Walcyr Rodrigues Carrasco", 			  "nomeArtistico": "Walcyr Carrasco", 		"genero": "2", "dataNascimento": "1951-12-01", "cidadeNatal": "BERNARDINO DE CAMPOS", 	 "uf": "SP", 		"versoesNovelas": [], "imagemFoto": null, 						 "imagemUpload": null} );
 */
 
 function GETALL()
 {
-	let resultado = { "dados": [], "mensagem": null };
-	jQuery.ajax
-	({
-		type: "GET",
-		dataType: "json",
-		url: URL + "autor",
-		async: false,
-		success: function (data)
-		{
-			data = data.sort((a, b) => { if (a.nomeArtistico <= b.nomeArtistico) { return -1; }});
-			for (let i = 0; i < data.length; i++)
-				resultado.dados.push({ "Id": data[i]._id, "Nome": data[i].nomeArtistico.toUpperCase(), "ImagemFoto": data[i].imagemFoto });
-			resultado.mensagem = data.message;
-		},
-		error: function (e)
-		{
-			console.log(e);
-			debugger;
-			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
-		}
-	});
-	return resultado;
+    let resultado = { "dados": [], "mensagem": null };
+
+    jQuery.ajax
+    ({
+        type: "GET",
+        dataType: "json",
+        url: URL + "autor",
+        async: false,
+        success: function(data)
+        {
+			//debugger;
+            data = data.sort((a, b) => a.nomeArtistico.localeCompare(b.nomeArtistico));
+            for (let i = 0; i < data.length; i++)
+                resultado.dados.push({ "Id": data[i]._id, "Nome": data[i].nomeArtistico.toUpperCase(), "ImagemFoto": data[i].imagemFoto });
+        },
+        error: function(e)
+        {
+			//debugger;
+            console.log(e);
+            resultado = { "dados": [], "mensagem": "ERRO INTERNO:\n" + e.message };
+        }
+    });
+
+    return resultado;
 }
 
 function GET(ID)
 {
 	let resultado = { "dados": null, "mensagem": null };
+
 	jQuery.ajax
 	({
 		type: "GET",
@@ -53,22 +54,24 @@ function GET(ID)
 		async: false,
 		success: function (data)
 		{
+			//debugger;
 			resultado.dados = data;
 		},
 		error: function (e)
 		{
+			//debugger;
 			console.log(e);
-			debugger;
 			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
 		}
 	});
-	debugger;
+
 	return resultado;
 }
 
 function GETPESSOA(CPF)
 {
 	let resultado = { "dados": null, "mensagem": null };
+
 	jQuery.ajax
 	({
 		type: "GET",
@@ -89,7 +92,7 @@ function GETPESSOA(CPF)
 			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
 		}
 	});
-	//debugger;
+
 	return resultado;
 }
 
@@ -116,6 +119,7 @@ function SAVE(typeAJAX, request)
 			response = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.responseText, "status": 500 };
 		}
 	});
+
 	return response;
 }
 
@@ -151,7 +155,7 @@ async function SAVEIMAGE(_id, imagemFoto)
             {
 				debugger;
 		        response = { dados: data.registro, mensagem: data.mensagem };
-				alert(response.mensagem);
+				//alert(response.mensagem);
             }
         });
     }
@@ -162,4 +166,54 @@ async function SAVEIMAGE(_id, imagemFoto)
     }
 
 	return response;
+}
+
+async function DELETE(_id)
+{
+    const response = await fetch(URL + "autor/" + _id, { method: "DELETE" });
+    if (!response.ok)
+        throw new Error("Erro HTTP: " + response.status);
+    return await response.json();
+}
+
+function geraNumeroRomano(numero)
+{
+	const valores = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+	const simbolos = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
+	let resultado = "";
+
+	for (let i = 0; i < valores.length; i++)
+	{
+		while (numero >= valores[i])
+		{
+			resultado += simbolos[i];
+			numero -= valores[i];
+		}
+	}
+
+	return resultado;
+}
+
+function geraCPFMock()
+{
+	const agora = new Date();
+	const formato = "AAABBBCCCDD";
+	const min = 100;
+	const max = 999;
+	const sequencial = Math.floor(Math.random() * (max - min) + min) + 1;
+	const data = agora.toLocaleDateString('pt-BR');
+	let resultado = formato;
+
+	resultado = resultado.replace("AAABBB", data.substring(6,10) + data.substring(3,5));
+	resultado = resultado.replace("CCCDD", data.substring(0,2) + sequencial.toString());
+	resultado = resultado.substring(0,3)+"."+resultado.substring(3,6)+"."+resultado.substring(6,9)+"-"+resultado.substring(9,11);
+	return resultado;
+}
+
+function geraNomeCompletoMock()
+{
+	const min = 1;
+	const max = (new Date()).getFullYear();
+	const numero = Math.floor(Math.random() * (max - min) + min) + 1;
+	return "AUTOR " + geraNumeroRomano(numero) + " - " + numero.toString();
 }

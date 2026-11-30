@@ -131,7 +131,7 @@
 									<div class="col-sm-2" style="margin:-10px -7px -10px 7px; padding: 0px 0px 0px 0px;">
 										<div style="width:100%;">
 											<center>
-											<div style="padding:3px 0px 5px 0px;"><input type="file" id="fileFoto" style="width:106px;" value="Escolher foto" accept="image/*" /></div>
+											<div style="padding:3px 0px 5px 0px;"><input type="file" id="fileFoto" style="width:106px;" accept="image/*" value="C:\Users\Cássio\Desktop\Cursos COTI Informática\NodeJS\remake_novelas\imagens" /></div>
 											<img id="imgAutor" class="img_tamanho_normal" />
 											</center>
 										</div>
@@ -424,89 +424,47 @@
 				reader.readAsDataURL(input.files[0]);
 			}
 
-			function geraNumeroRomano(numero)
-			{
-				const valores = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
-				const simbolos = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
-				let resultado = "";
-
-				for (let i = 0; i < valores.length; i++)
-				{
-					while (numero >= valores[i])
-					{
-						resultado += simbolos[i];
-						numero -= valores[i];
-					}
-				}
-
-				return resultado;
-			}
-
-			function geraCPFMock()
-			{
-				const agora = new Date();
-				const formato = "AAABBBCCCDD";
-				const min = 100;
-				const max = 999;
-				const sequencial = Math.floor(Math.random() * (max - min) + min) + 1;
-				const data = agora.toLocaleDateString('pt-BR');
-				let resultado = formato;
-
-				resultado = resultado.replace("AAABBB", data.substring(6,10) + data.substring(3,5));
-				resultado = resultado.replace("CCCDD", data.substring(0,2) + sequencial.toString());
-				resultado = resultado.substring(0,3)+"."+resultado.substring(3,6)+"."+resultado.substring(6,9)+"-"+resultado.substring(9,11);
-				return resultado;
-			}
-
-			function geraNomeCompletoMock()
-			{
-				const min = 1;
-				const max = (new Date()).getFullYear();
-				const numero = Math.floor(Math.random() * (max - min) + min) + 1;
-				return "AUTOR " + geraNumeroRomano(numero);
-			}
-
 			function setAutorMock()
 			{
-				const [typeAJAX, _nomeArtistico, _nomeCompleto] = ($("#hidId").val() != "") ? ["PATCH", $("#txtNomeArtistico").val().trim(), $("#txtNomeCompleto").val().trim()] : ["POST", geraNomeCompletoMock(), geraNomeCompletoMock()];
-				const _pessoa =
+				for (let i = 0; i < 100; i++)
 				{
-					"_id": $("#hidPessoaId").val(),
-					"CPF": geraCPFMock(),
-					"nomeCompleto": _nomeCompleto,
-					"dataNascimento": "1977-09-22",
-					"dataFalecimento": "",
-					"cidadeNatal": "RIO DE JANEIRO",
-					"UF": "RJ",
-					"genero": "AMBOS",
-					"etnia": "INDÍGENA",
-					"faixaEtaria": "De 41 a 50 anos",
-					"faixaPeso": "De 50,01 kg a 100 kg",
-					"faixaEstatura": "1,51 m a 2,00 m",
-					"imagemFoto": $("#fileFoto").val() == "" ? $("#hidImagemFoto").val() : $("#fileFoto").val()
-				};
+					const [typeAJAX, _nomeArtistico, _nomeCompleto] = ($("#hidId").val() != "") ? ["PATCH", $("#txtNomeArtistico").val().trim(), $("#txtNomeCompleto").val().trim()] : ["POST", geraNomeCompletoMock(), geraNomeCompletoMock()];
+					const _pessoa =
+					{
+						"_id": $("#hidPessoaId").val(),
+						"CPF": geraCPFMock(),
+						"nomeCompleto": _nomeCompleto,
+						"dataNascimento": "1977-09-22",
+						"dataFalecimento": "",
+						"cidadeNatal": "RIO DE JANEIRO",
+						"UF": "RJ",
+						"genero": "AMBOS",
+						"etnia": "INDÍGENA",
+						"faixaEtaria": "De 41 a 50 anos",
+						"faixaPeso": "De 50,01 kg a 100 kg",
+						"faixaEstatura": "1,51 m a 2,00 m",
+						"imagemFoto": $("#fileFoto").val() == "" ? $("#hidImagemFoto").val() : $("#fileFoto").val()
+					};
 
-				let _imagemFoto = $("#fileFoto")[0].files.length > 0 ? $("#fileFoto")[0].files[0] : null;
+					let _imagemFoto = $("#fileFoto")[0].files.length > 0 ? $("#fileFoto")[0].files[0] : null;
 
-				let _versoesNovelas = [];
-				const dados =
-				{
-					"_id": $("#hidId").val(),
-					"nomeArtistico": _nomeArtistico,
-					"versoesNovelas": _versoesNovelas,
-					"pessoa": _pessoa
-				};
-				
-				const resultado = SAVE(typeAJAX, dados);
-				if (_imagemFoto != null)
-				{
-					const response = SAVEIMAGE(resultado.dados._id, _imagemFoto);
-					//alert (response.mensagem);
+					let _versoesNovelas = [];
+					const dados =
+					{
+						"_id": $("#hidId").val(),
+						"nomeArtistico": _nomeArtistico,
+						"versoesNovelas": _versoesNovelas,
+						"pessoa": _pessoa
+					};
+					
+					const resultado = SAVE(typeAJAX, dados);
+					if (_imagemFoto != null)
+					{
+						const response = SAVEIMAGE(resultado.dados._id, _imagemFoto);
+						//alert (response.mensagem);
+					}
 				}
-				alert(resultado.mensagem);
-
-				if (resultado.status == 201)
-					window.location.href = "listagem.html";
+				window.location.href = "listagem.html";
 			}
 
 			function setAutor()
@@ -636,6 +594,7 @@
 			$("#cboUF").change(function () { getCidades(this.value); });
 
 			$("#btnSalvar").click(function () { setAutor(); });
+			//$("#btnSalvar").click(function () { setAutorMock(); });
 
 			$("#btnCancelar").click(function () { window.location.href = "listagem.html"; });
 
