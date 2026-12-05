@@ -10,6 +10,8 @@
 		<script src="../carga/novelas.js"></script>
 		<script src="../carga/versoesNovelas.js"></script>
 		<style>
+			label, input, select, fieldset { color: #000; }
+			
 			.campo_texto
 			{
 				border: solid 1px #000;
@@ -70,7 +72,7 @@
 			.autocomplete-items
 			{
 				position: relative;
-				border: solid 1px #a4a4a4;
+				border: solid 1px #A4A4A4;
 				border-bottom: none;
 				border-top: none;
 				z-index: 99; /*position the autocomplete items to be the same width as the container:*/
@@ -102,9 +104,10 @@
 		<div class="container body-content">
 			<div style="font-size:12px;width:100%;">
 				<form enctype="multipart/form-data" method="post">
-					<input type="hidden" id="Id" value="">
-					<input type="hidden" id="PessoaId" value="">
+					<input type="hidden" id="hidId" value="">
+					<input type="hidden" id="hidPessoaId" value="">
 					<input type="hidden" id="hidFaixaEtaria" value="">
+					<input type="hidden" id="hidImagemFoto" value="">
 					<input type="hidden" id="hidConteudoArquivo">
 					<div class="form-group" style="padding-top:10px;">
 						<div class="row" style="padding:5px;">
@@ -113,10 +116,11 @@
 								<input type="text" class="campo_texto" style="width:100%;" id="txtNomeArtistico" name="txtNomeArtistico" maxlength="100">
 							</div>
 							<div class="col-sm-1"></div>
-							<div class="col-sm-5">
+							<div class="col-sm-3">
 								<label for="txtDRT">DRT:</label><br />
-								<input type="text" class="campo_texto" style="width:100%;" id="txtDRT" name="txtDRT" maxlength="20">
+								<input type="text" class="campo_texto" style="width:100%;" id="txtDRT" name="txtNomeArtistico" maxlength="20">
 							</div>
+							<div class="col-sm-2"></div>
 						</div>
 						<div class="col-sm-12">
 							<fieldset style="border:solid 1px; border-radius:5px; padding:0px 7px 9px 7px;">
@@ -129,8 +133,8 @@
 									<div class="col-sm-2" style="margin:-10px -7px -10px 7px; padding: 0px 0px 0px 0px;">
 										<div style="width:100%;">
 											<center>
-											<div style="padding:3px 0px 5px 0px;"><input type="file" id="fileFoto" style="width:106px;" value="Escolher foto" accept="image/*" /></div>
-											<img id="imgAtor" class=img_tamanho_normal />
+											<div style="padding:3px 0px 5px 0px;"><input type="file" id="fileFoto" style="width:106px;" accept="image/*" value="C:\Users\Cássio\Desktop\Cursos COTI Informática\NodeJS\remake_novelas\imagens" /></div>
+											<img id="imgAtor" class="img_tamanho_normal" />
 											</center>
 										</div>
 									</div>
@@ -213,14 +217,15 @@
 				else
 				{
 					const _dados = registro.dados;
-					$("#Id").val(_dados._id);
-					$("#txtNomeArtistico").val(_dados.nomeArtistico);
+					$("#hidId").val(_dados._id);
+					$("#txtNomeArtistico").val(_dados.nomeArtistico.toUpperCase());
+					$("#txtDRT").val(_dados.DRT.toUpperCase());
 					$("#txtCPF").val(_dados.pessoa.CPF);
-					$("#PessoaId").val(_dados.pessoa._id);
-					$("#txtNomeCompleto").val(_dados.pessoa.nomeCompleto);
+					$("#hidPessoaId").val(_dados.pessoa._id);
+					$("#txtNomeCompleto").val(_dados.pessoa.nomeCompleto.toUpperCase());
 					$("#txtDataNascimento").val(_dados.pessoa.dataNascimento.substring(0, 10));
 					if (_dados.pessoa.dataFalecimento != null)
-					$("#txtDataFalecimento").val(_dados.pessoa.dataFalecimento.substring(0, 10));
+						$("#txtDataFalecimento").val(_dados.pessoa.dataFalecimento.substring(0, 10));
 					$("#cboGenero").val(_dados.pessoa.genero);
 					$("#cboEtnia").val(_dados.pessoa.etnia);
 					$("#spanFaixaEtaria").html(_dados.pessoa.faixaEtaria);
@@ -228,8 +233,18 @@
 					$("#cboFaixaEstatura").val(_dados.pessoa.faixaEstatura);
 					$("#cboUF").val(_dados.pessoa.UF);
 					getCidades($("#cboUF").val());
-					$("#cboCidadeNatal").val(_dados.pessoa.cidadeNatal);
-					$("#imgAtor").attr("src", "../imagens/" + (_dados.pessoa.imagemFoto == null ? "SEM_FOTO.jpg" : "Atores/" + _dados.pessoa.imagemFoto));
+					$("#cboCidadeNatal").val(_dados.pessoa.cidadeNatal.toUpperCase());
+					if (_dados.pessoa.imagemFoto == null)
+					{
+						$("#imgAtor").attr("src", "../imagens/SEM_FOTO.jpg");
+						$("#hidImagemFoto").val("");
+					}
+					else
+					{
+						$("#imgAtor").attr("src", "../../../" + _dados.pessoa.imagemFoto);
+						$("#hidImagemFoto").val(_dados.pessoa.imagemFoto);
+					}
+					debugger;
 
 					//let versoesNovelasDoAtor = getVersoesNovelas("A", id);
 					let listaNovelas = "";
@@ -247,15 +262,26 @@
 
 			function getPessoa(CPF)
 			{
+				if (CPF == "")
+				{
+					alert("É necessário digitar o CPF.");
+					return;
+				}
+				if (CPF.replace(/\D/g, "").length != 11)
+				{
+					alert("É necessário CPF ter 11 dígitos.");
+					return;
+				}
+
 				const registro = GETPESSOA(CPF);
 				if (registro.mensagem != null)
 					alert(registro.mensagem);
 				else
 				{
-					const _dados = registro.dados.resultado;
+					const _dados = registro.dados;
 					$("#txtCPF").val(_dados.CPF);
-					$("#PessoaId").val(_dados._id);
-					$("#txtNomeCompleto").val(_dados.nomeCompleto);
+					$("#hidPessoaId").val(_dados._id);
+					$("#txtNomeCompleto").val(_dados.nomeCompleto.toUpperCase());
 					$("#txtDataNascimento").val(_dados.dataNascimento.substring(0, 10));
 					if (_dados.dataFalecimento != null)
 						$("#txtDataFalecimento").val(_dados.dataFalecimento.substring(0, 10));
@@ -267,7 +293,11 @@
 					$("#cboUF").val(_dados.UF);
 					getCidades($("#cboUF").val());
 					$("#cboCidadeNatal").val(_dados.cidadeNatal.toUpperCase());
-					$("#imgAtor").attr("src", "../imagens/" + (_dados.imagemFoto == null ? "SEM_FOTO.jpg" : "Atores/" + _dados.imagemFoto));
+					if (_dados.imagemFoto != null)
+					{
+						$("#imgAtor").attr("src", "../imagens/Atores/" + _dados.imagemFoto);
+						$("#hidImagemFoto").val(_dados.imagemFoto);
+					}
 				}
 			}
 
@@ -291,7 +321,7 @@
 								v_option = new Option(data[i].sigla + " - " + data[i].nome.toUpperCase(), data[i].sigla);
 								$("#cboUF").append(v_option);
 							}
-							v_option = new Option("EXTERIOR", "EXTERIOR");
+							v_option = new Option("EXTERIOR", "EX");
 							$("#cboUF").append(v_option);
 						},
 						error: function (data) { },
@@ -329,7 +359,7 @@
 
 			function getCidades(p_UF)
 			{
-				if (p_UF == "EXTERIOR")
+				if (p_UF == "EX")
 					$("#divCidadeNatal").html("<input type='text' id='cboCidadeNatal' name='cboCidadeNatal' class='campo_texto' style='font-size:11px;height:20px;width:100%;'>");
 				else
 				{
@@ -397,22 +427,52 @@
 				reader.readAsDataURL(input.files[0]);
 			}
 
-			function uploadImagem()
+			function setAtorMock()
 			{
-				if (event.target.files != null && event.target.files.length != 0)
+				for (let i = 0; i < 100; i++)
 				{
-					var arquivoSelecionado = event.target.files[0];
-					var formData = new FormData();
-					formData.append("minhaImagem", arquivoSelecionado);
-					var xhr = new XMLHttpRequest();
-					xhr.open("POST", "/Ator/post", true);
-					xhr.send(formData);
+					const [typeAJAX, _nomeArtistico, _DRT, _nomeCompleto] = ($("#hidId").val() != "") ? ["PATCH", $("#txtNomeArtistico").val().trim(), $("#txtDRT").val().trim(), $("#txtNomeCompleto").val().trim()] : ["POST", geraNomeCompletoMock(), "", geraNomeCompletoMock()];
+					const _pessoa =
+					{
+						"_id": $("#hidPessoaId").val(),
+						"CPF": geraCPFMock(),
+						"nomeCompleto": _nomeCompleto,
+						"dataNascimento": "1977-09-22",
+						"dataFalecimento": "",
+						"cidadeNatal": "RIO DE JANEIRO",
+						"UF": "RJ",
+						"genero": "AMBOS",
+						"etnia": "INDÍGENA",
+						"faixaEtaria": "De 41 a 50 anos",
+						"faixaPeso": "De 50,01 kg a 100 kg",
+						"faixaEstatura": "1,51 m a 2,00 m",
+						"imagemFoto": $("#fileFoto").val() == "" ? $("#hidImagemFoto").val() : $("#fileFoto").val()
+					};
+
+					let _imagemFoto = $("#fileFoto")[0].files.length > 0 ? $("#fileFoto")[0].files[0] : null;
+
+					let _versoesNovelas = [];
+					const dados =
+					{
+						"_id": $("#hidId").val(),
+						"nomeArtistico": _nomeArtistico,
+						"versoesNovelas": _versoesNovelas,
+						"pessoa": _pessoa
+					};
+					
+					const resultado = SAVE(typeAJAX, dados);
+					if (_imagemFoto != null)
+					{
+						const response = SAVEIMAGE(resultado.dados._id, _imagemFoto);
+						//alert (response.mensagem);
+					}
 				}
+				window.location.href = "listagem.html";
 			}
 
 			function setAtor()
 			{
-				const typeAJAX = ($("#Id").val() != "") ? "PATCH" : "POST";
+				const typeAJAX = ($("#hidId").val() != "") ? "PATCH" : "POST";
 				if ($("#txtNomeArtistico").val().trim() == "")
 				{
 					alert("É necessário preencher o nome artĂ­stico.");
@@ -476,7 +536,7 @@
 
 				const _pessoa =
 				{
-					"_id": $("#PessoaId").val(),
+					"_id": $("#hidPessoaId").val(),
 					"CPF": $("#txtCPF").val(),
 					"nomeCompleto": $("#txtNomeCompleto").val().trim(),
 					"dataNascimento": $("#txtDataNascimento").val(),
@@ -488,22 +548,29 @@
 					"faixaEtaria": $("#spanFaixaEtaria").text(),
 					"faixaPeso": $("#cboFaixaPeso").val(),
 					"faixaEstatura": $("#cboFaixaEstatura").val(),
-					"imagemFoto": null,//$("#fileFoto").val(),
-					"imagemUpload": null //$("#hidConteudoArquivo").val()
+					"imagemFoto": $("#fileFoto").val() == "" ? $("#hidImagemFoto").val() : $("#fileFoto").val()
 				};
+
+				let _imagemFoto = $("#fileFoto")[0].files.length > 0 ? $("#fileFoto")[0].files[0] : null;
 
 				let _versoesNovelas = [];
 				const dados =
 				{
-					"_id": $("#Id").val(),
+					"_id": $("#hidId").val(),
 					"nomeArtistico": $("#txtNomeArtistico").val().trim(),
 					"versoesNovelas": _versoesNovelas,
 					"pessoa": _pessoa
 				};
-				debugger;
+				
 				const resultado = SAVE(typeAJAX, dados);
-				alert(resultado.dados.message);
-				if (resultado.dados != null)
+				if (_imagemFoto != null)
+				{
+					const response = SAVEIMAGE(resultado.dados._id, _imagemFoto);
+					//alert (response.mensagem);
+				}
+				alert(resultado.mensagem);
+
+				if (resultado.status == 201)
 					window.location.href = "listagem.html";
 			}
 
@@ -530,6 +597,7 @@
 			$("#cboUF").change(function () { getCidades(this.value); });
 
 			$("#btnSalvar").click(function () { setAtor(); });
+			//$("#btnSalvar").click(function () { setAtorMock(); });
 
 			$("#btnCancelar").click(function () { window.location.href = "listagem.html"; });
 
@@ -537,6 +605,10 @@
 
 			$(document).ready(function ()
 			{
+				$("#txtNomeArtistico").blur(function () { $(this).val(this.value.toUpperCase()); });
+
+				$("#txtNomeCompleto").blur(function () { $(this).val(this.value.toUpperCase()); });
+
 				$("#txtDataNascimento").blur(function () { getFaixaEtaria(); });
 
 				$("#txtDataFalecimento").blur(function () { getFaixaEtaria(); });

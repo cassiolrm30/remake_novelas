@@ -160,118 +160,138 @@ function montarAbasPorLetraInicial()
 
 function montarTabela(p_opcao_tela, p_unicode)
 {
-	$("#tblListagem tr").remove(); // reinicializar a tabela
-	let linha = tabela.insertRow(0);
-	// Definindo o t�tulo da cada coluna da tabela
-	for (let i = 0; i < rotulos.length; i++)
-	{
-		let celulaTitulo = linha.insertCell(i);
-		celulaTitulo.id = "T" + (i+1);
-		celulaTitulo.className = (i == (rotulos.length-1))? "celulaAcoes" : "celulaTitulo";
-		celulaTitulo.innerHTML = rotulos[i];
-		celulaTitulo.style.width = larguras[i];
-		celulaTitulo.style.textAlign = aligns[i];
-		if (celulaTitulo.style.textAlign == "left")
-			celulaTitulo.style.paddingLeft = "5px";
-		if (celulaTitulo.style.textAlign == "right")
-			celulaTitulo.style.paddingRight = "5px";
-	}
-	$(".celulaTitulo").click(function () { sortTable(this.cellIndex); });
+    $("#tblListagem tr").remove(); // reinicializar a tabela
+    let linha = tabela.insertRow(0);
+    // Definindo o título da cada coluna da tabela
+    for (let i = 0; i < rotulos.length; i++)
+    {
+        let celulaTitulo = linha.insertCell(i);
+        celulaTitulo.id = "T" + (i+1);
+        celulaTitulo.className = (i == (rotulos.length-1))? "celulaAcoes" : "celulaTitulo";
+        celulaTitulo.innerHTML = rotulos[i];
+        celulaTitulo.style.width = larguras[i];
+        celulaTitulo.style.textAlign = aligns[i];
+        if (celulaTitulo.style.textAlign == "left")
+            celulaTitulo.style.paddingLeft = "5px";
+        if (celulaTitulo.style.textAlign == "right")
+            celulaTitulo.style.paddingRight = "5px";
+    }
+    $(".celulaTitulo").click(function () { sortTable(this.cellIndex); });
 
-	// Definindo o corpo da tabela
-	let dados_filtrados = listagem.dados.filter(function (item)
-									   {
-											let filtro = (item.Nome == null ? item.Titulo.charCodeAt(0) : item.Nome.charCodeAt(0))
-											switch (p_unicode)	// vogais com acentos
-											{
-												case 65:
-												case 192:
-												case 193:
-												case 194: return [65, 192, 193, 194].includes(filtro);
-												case 69:
-												case 201:
-												case 202: return [69, 201, 202].includes(filtro);
-												case 73:
-												case 205: return [73, 205].includes(filtro);
-												case 79:
-												case 211:
-												case 212: return [79, 211, 212].includes(filtro);
-												case 85:
-												case 218: return [85, 218].includes(filtro);
-												default: return p_unicode == filtro;
-											}
-									   });
-	let v_qt_paginas    = (listagem.dados.length / v_qt_registros_por_pagina).toFixed(0);
-	if (p_unicode != v_unicode_atual)
-	{
-		v_pagina_atual = 1;
-		v_unicode_atual = p_unicode;
-	}
-	let pagina_inicio   = (v_pagina_atual - 1) * v_qt_registros_por_pagina;
-	let pagina_fim      = pagina_inicio + v_qt_registros_por_pagina;
-	let dadosPaginados  = dados_filtrados.slice(pagina_inicio, pagina_fim);
-	for (let i = 0; i < dadosPaginados.length; i++)
-	{
-		let celulas = [];
-		let linkEditar = "<a href='#' onclick=editar('" + dadosPaginados[i].Id + "');><img src='../imagens/editar.jpg' /></a>";
-		let linkExcluir = "<a href='#' onclick=excluir('" + p_opcao_tela.toString() + ";" + dadosPaginados[i].Id + "');><img src='../imagens/excluir.jpg' /></a>";
-		switch (p_opcao_tela)
-		{
-			// Tela de autores
-			case 1:	if (dadosPaginados[i].ImagemFoto == null)
-						celulas.push("<img src='../imagens/SEM_FOTO.jpg' style='height:20px;width:17.2px;' />|center");
-					else
-						celulas.push("<a href='#'><img src='" + dadosPaginados[i].ImagemFoto + "' style='height:20px;width:17.2px;cursor:pointer;' /></a>|center");
-					celulas.push(dadosPaginados[i].Nome + "|left");
-					celulas.push(linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
-					break;
-			// Tela de novelas
-			case 2: let linkRemake = "<a href='#' onclick='criarRemake(" + dadosPaginados[i].Id + ");'><img src='../imagens/remake.jpg' /></a>";
-					celulas.push(dadosPaginados[i].Titulo + "|left");
-					celulas.push(dadosPaginados[i].AutorOriginal + "|left");
-					celulas.push((dadosPaginados[i].AutorAtual == null ? "-" : dadosPaginados[i].AutorAtual) + "|left");
-					celulas.push(linkRemake + "&nbsp;&nbsp;" + linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
-					break;
-			// Tela de atores
-			case 3:	if (dadosPaginados[i].ImagemFoto == null)
-						celulas.push("<img src='../imagens/SEM_FOTO.jpg' style='height:20px;width:17.2px;' />|center");
-					else
-						celulas.push("<a href='#'><img src='" + dadosPaginados[i].ImagemFoto + "' style='height:20px;width:17.2px;cursor:pointer;' /></a>|center");
-					celulas.push(dadosPaginados[i].Nome + "|left");
-					celulas.push(linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
-					break;
-		}
-		adicionarLinha(celulas);
-	}
+    if (listagem.dados.length == 0)
+    {
+		let celula;
 
-	// Definindo a linha da pagina��o
-	linha = tabela.insertRow(dadosPaginados.length+1);
-	let celula = linha.insertCell(0);
-	celula.className = "paginacao";
-	$("td.paginacao").prop("colspan", rotulos.length);
-	
-	let paginacao = "";
-	v_qt_paginas = Math.trunc(dados_filtrados.length / v_qt_registros_por_pagina);
-	let v_resto  = (dados_filtrados.length % v_qt_registros_por_pagina) != 0 ? 1 : 0;
-	v_qt_paginas += v_resto;
-	if (v_qt_paginas <= 1)
-		paginacao += "<span style='padding:6px;'></span>";
-	else
-	{
-		if (v_qt_paginas > 35)
-			v_qt_paginas = 35;
-		for (let i = 1; i <= v_qt_paginas; i++)
-		{
-			if (i == v_pagina_atual)
-				paginacao += "<span class='pagina_atual'>" + v_pagina_atual + "</span>";
-			else
-			{
-				v_qt_linhas = 1;
-				paginacao += "<a href='#' onclick='v_pagina_atual = " + i + ";montarTabela(" + p_opcao_tela + ", " + p_unicode + ");'>" + i + "</a>";
-			}
-		}
-	}
-	$("td.paginacao").html(paginacao);
+        linha = tabela.insertRow(1);
+		celula = linha.insertCell(0);
+		celula.className = "celulaConteudo";
+		celula.innerHTML = "Não há registros no momento!";
+		celula.style.textAlign = "center";
+		celula.colSpan = rotulos.length;
+
+		linha = tabela.insertRow(2);
+        celula = linha.insertCell(0);
+        celula.className = "paginacao";
+		celula.colSpan = rotulos.length;
+		celula.style.height = "29.64px";
+    }
+    else
+    {
+        // Definindo o corpo da tabela
+        let dados_filtrados = listagem.dados.filter(function (item)
+                                        {
+                                                let filtro = (item.Nome == null ? item.Titulo.charCodeAt(0) : item.Nome.charCodeAt(0))
+                                                switch (p_unicode)  // vogais com acentos
+                                                {
+                                                    case 65:
+                                                    case 192:
+                                                    case 193:
+                                                    case 194: return [65, 192, 193, 194].includes(filtro);
+                                                    case 69:
+                                                    case 201:
+                                                    case 202: return [69, 201, 202].includes(filtro);
+                                                    case 73:
+                                                    case 205: return [73, 205].includes(filtro);
+                                                    case 79:
+                                                    case 211:
+                                                    case 212: return [79, 211, 212].includes(filtro);
+                                                    case 85:
+                                                    case 218: return [85, 218].includes(filtro);
+                                                    default: return p_unicode == filtro;
+                                                }
+                                        });
+        let v_qt_paginas = (listagem.dados.length / v_qt_registros_por_pagina).toFixed(0);
+        if (p_unicode != v_unicode_atual)
+        {
+            v_pagina_atual = 1;
+            v_unicode_atual = p_unicode;
+        }
+        let pagina_inicio  = (v_pagina_atual - 1) * v_qt_registros_por_pagina;
+        let pagina_fim     = pagina_inicio + v_qt_registros_por_pagina;
+        let dadosPaginados = dados_filtrados.slice(pagina_inicio, pagina_fim);
+        for (let i = 0; i < dadosPaginados.length; i++)
+        {
+            let celulas = [];
+            let linkEditar = "<a href='#' onclick=editar('" + dadosPaginados[i].Id + "');><img src='../imagens/editar.jpg' /></a>";
+            let linkExcluir = "<a href='#' onclick=excluir('" + p_opcao_tela.toString() + ";" + dadosPaginados[i].Id + "');><img src='../imagens/excluir.jpg' /></a>";
+            switch (p_opcao_tela)
+            {
+                // Tela de autores
+                case 1: if (dadosPaginados[i].ImagemFoto == null)
+                            celulas.push("<img src='../imagens/SEM_FOTO.jpg' style='height:20px;width:17.2px;' />|center");
+                        else
+                            celulas.push("<a href='#'><img src='" + dadosPaginados[i].ImagemFoto + "' style='height:20px;width:17.2px;cursor:pointer;' /></a>|center");
+                        celulas.push(dadosPaginados[i].Nome + "|left");
+                        celulas.push(linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
+                        break;
+                // Tela de novelas
+                case 2: let linkRemake = "<a href='#' onclick='criarRemake(" + dadosPaginados[i].Id + ");'><img src='../imagens/remake.jpg' /></a>";
+                        celulas.push(dadosPaginados[i].Titulo + "|left");
+                        celulas.push(dadosPaginados[i].AutorOriginal + "|left");
+                        celulas.push((dadosPaginados[i].AutorAtual == null ? "-" : dadosPaginados[i].AutorAtual) + "|left");
+                        celulas.push(linkRemake + "&nbsp;&nbsp;" + linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
+                        break;
+                // Tela de atores
+                case 3: if (dadosPaginados[i].ImagemFoto == null)
+                            celulas.push("<img src='../imagens/SEM_FOTO.jpg' style='height:20px;width:17.2px;' />|center");
+                        else
+                            celulas.push("<a href='#'><img src='" + dadosPaginados[i].ImagemFoto + "' style='height:20px;width:17.2px;cursor:pointer;' /></a>|center");
+                        celulas.push(dadosPaginados[i].Nome + "|left");
+                        celulas.push(linkEditar + "&nbsp;&nbsp;" + linkExcluir + "|center");
+                        break;
+            }
+            adicionarLinha(celulas);
+        }
+
+        // Definindo a linha da paginação
+        linha = tabela.insertRow(dadosPaginados.length+1);
+        let celula = linha.insertCell(0);
+        celula.className = "paginacao";
+        $("td.paginacao").prop("colspan", rotulos.length);
+       
+        let paginacao = "";
+        v_qt_paginas = Math.trunc(dados_filtrados.length / v_qt_registros_por_pagina);
+        let v_resto  = (dados_filtrados.length % v_qt_registros_por_pagina) != 0 ? 1 : 0;
+        v_qt_paginas += v_resto;
+        if (v_qt_paginas <= 1)
+            paginacao += "<span style='padding:6px;'></span>";
+        else
+        {
+            if (v_qt_paginas > 35)
+                v_qt_paginas = 35;
+            for (let i = 1; i <= v_qt_paginas; i++)
+            {
+                if (i == v_pagina_atual)
+                    paginacao += "<span class='pagina_atual'>" + v_pagina_atual + "</span>";
+                else
+                {
+                    v_qt_linhas = 1;
+                    paginacao += "<a href='#' onclick='v_pagina_atual = " + i + ";montarTabela(" + p_opcao_tela + ", " + p_unicode + ");'>" + i + "</a>";
+                }
+            }
+        }
+        $("td.paginacao").html(paginacao);
+    }
 }
 
 function adicionarLinha(celulas)
@@ -396,31 +416,6 @@ function editar(id)
 	window.location.href = "cadastro.html?Id=" + id;
 }
 
-/*async function excluirOLD(parametros)
-{
-	if (confirm("Tem certeza que deseja excluir este registro?"))
-	{
-		const dados 	 = parametros.split(';');
-		const _opcaoTela = parseInt(dados[0]);
-		const _id        = dados[1];
-		const resposta   = await DELETE(_id);
-
-		// atualizar a listagem de autores
-		listagem = GETALL();
-		if (listagem.dados.length > 0)
-		{
-			tabela = document.getElementById($("#content table").prop("id"));
-			v_ascii_inicio = listagem.dados[0].Nome.charCodeAt(0);
-			montarTabela(_opcaoTela, v_ascii_inicio);
-		}
-		else
-		{
-			alert("Não existem registros cadastrados.");
-			$("#tblListagem").empty();	// limpar a tabela
-		}
-		alert(resposta.message);
-	}
-}*/
 async function excluir(parametros)
 {
     if (!confirm("Tem certeza que deseja excluir este registro?"))
@@ -431,9 +426,9 @@ async function excluir(parametros)
         const dados      = parametros.split(';');
         const _opcaoTela = parseInt(dados[0]);
         const _id        = dados[1];
-        const resposta = await DELETE(_id); // executar exclusão no servidor
+        const resposta   = await DELETE(_id); // executar exclusão no servidor
 
-        // atualizar a listagem de autores
+        // atualizar a listagem
         listagem = GETALL();
         if (listagem.dados.length > 0)
         {
@@ -454,7 +449,6 @@ async function excluir(parametros)
         alert("Não foi possível excluir o registro.\n" + erro.message);
     }
 }
-
 
 function replaceAll(palavraOuFrase, antes, depois)
 {

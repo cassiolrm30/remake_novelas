@@ -1,8 +1,7 @@
 const express = require("express");
 const service = require("../services/autorService");
 const router  = express.Router();
-const upload = require("../middlewares/uploadImagem");
-const autorService = require("../services/autorService");
+const upload  = require("../middlewares/uploadImagem");
 
 /*async function getNextId()
 {
@@ -41,7 +40,7 @@ router.get("/:id/imagem", async (req, res) =>
 {
     try
     {
-        const caminhoImagem = await autorService.getImage(req.params.id);
+        const caminhoImagem = await service.getImage(req.params.id);
 
         res.sendFile(caminhoImagem, (erro) =>
         {
@@ -91,7 +90,7 @@ router.patch("/:id/imagem", upload.single("imagem"), async (req, res) =>
     try
     {
         if (!req.file) { return res.status(400).json({ mensagem: "Nenhuma imagem enviada." }); }
-        const resultado = await autorService.saveImage(req.params.id, req.file);
+        const resultado = await service.saveImage(req.params.id, req.file);
         return res.status(200).json({ mensagem: resultado.mensagem, registro: resultado.registro });
     }
     catch (erro)

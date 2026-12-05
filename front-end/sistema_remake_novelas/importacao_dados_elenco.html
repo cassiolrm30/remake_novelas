@@ -1,82 +1,41 @@
 ﻿<!DOCTYPE html>
 <html>
 <head>
-    <title>Sistema de Remake de Novelas</title>
 	<meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="sistema_remake_novelas/css/jquery_3_5_1.min.js"></script>
-	<script src="sistema_remake_novelas/css/bootstrap_3_4_1.min.js"></script>
-	<link rel="stylesheet" href="css/site.css" />
-	<link rel="stylesheet" href="css/site.min.css" />
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../css/bootstrap_3_4_1.min.css">
+	<script src="../js/funcoes_gerais.js"></script>
+	<script src="../js/jquery3-4-1.min.js"></script>
     <script src="sistema_remake_novelas/js/jszip.js"></script>
     <script src="sistema_remake_novelas/js/xlsx_full_min.js"></script>
 	<script src="sistema_remake_novelas/carga/itens_combo.js"></script>
     <style>
-        label 
-        {
-            color: black;
-            font-weight: bold;
-        }
-
-        fieldset 
-        {
-            border: solid 1px;
-            border-radius: 5px;
-            padding: 0px;
-            height: 200px;
-            padding: 0px 5px 0px 5px;
-        }
-
-        legend 
-        {
-            color: black;
-            font-weight: bold;
-            font-size: 13px;
-            margin: 0px 0px 20px 10px;
-            padding: 0px 5px 0px 5px;
-            border: solid 0px;
-        }
-
-        .divArquivo 
-        {
-            padding-left: 15px;
-            padding-right: 15px;
-        }
-
-        .divResultado 
-        {
-            height: 90px;
-            border-radius: 5px;
-            margin: 20px 15px 20px 15px;
-            padding: 10px;
-            font-size: 13px;
-            font-weight: bold;
-            color: #000099;
-            background-color: white;
-        }
-
+        label { color: #000; font-weight: bold; }
+        fieldset { border: solid 1px; border-radius: 5px; padding: 0px; height: 220px; padding: 0px 5px 0px 5px; }
+        legend { color: #000; font-weight: bold; font-size: 13px; margin: 0px 0px 20px 10px; padding: 0px 5px 0px 5px; border: solid 0px; }
         input, select 
         {
-            width: 100%;
-            border: solid 1px black;
-            border-radius: 2px;
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: bold;
-            color: black;
+            width: 100%; border: solid 1px #000; border-radius: 2px;
+            font-size: 12px; font-weight: bold; color: #000; cursor: pointer;
+        }
+        .divArquivo { padding: 0px 15px 0px 15px; }
+        .divResultado 
+        {
+            height: 90px; border-radius: 5px; margin: 20px 15px 20px 15px; padding: 10px;
+            font-size: 13px; font-weight: bold; color: #000099; background-color: #FFF;
         }
     </style>
 </head>
 <body>
     <div id="divNav"></div>
-    <div class="container body-content" style="margin-top:0px;height:457px;">
-        <div style="height:100%;margin-top:-20px;">
-            <h3 class="titulo">Importa&ccedil;&atilde;o de Dados para Cadastro</h3>
+    <div class="container body-content" style="margin-top:10px;">
+        <div style="height:100%;">
             <form method="post">
                 <div class="form-group" id="divTabelaElenco">
                     <div class="row" style="padding-top:20px;">
                         <div class="col-sm-6">
-                            <fieldset style="border-color:green;">
+                            <fieldset style="border-color:#080;">
                                 <legend style="width:130px;"> Planilha de Atores: </legend>
                                 <div class="divArquivo">
                                     <input type="file" style="background-color:#ccffdd;" value="Selecionar planilha" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" id="objArquivoAtores" name="objArquivoAtores">
@@ -95,7 +54,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="form-group" style="text-align:center;margin-top:10px;padding-top:127px;">
+                <div class="form-group" style="text-align:center;margin-top:10px;">
                     <button type="button" class="btn btn-primary" style="width:100px;margin-right:15px;" id="btnProcessar">Processar</button>
                     <button type="button" class="btn btn-primary" style="width:100px;margin-left:15px;" id="btnCancelar">Cancelar</button>
                 </div>
@@ -448,7 +407,7 @@
                             if (opcaoFile == 1)
                             {
                                 $("#divResultadoAutores").html("");
-                                $("#divResultadoAutores").css("background-color", "white");
+                                $("#divResultadoAutores").css("background-color", "#FFF;");
                                 $("#divResultadoAutores").css("border", "solid 0px");
                                 $("#divResultadoAtores").html(resultado);
                                 $("#divResultadoAtores").css("background-color", "#ccffdd");
@@ -458,7 +417,7 @@
                             else
                             {
                                 $("#divResultadoAtores").html("");
-                                $("#divResultadoAtores").css("background-color", "white");
+                                $("#divResultadoAtores").css("background-color", "#FFF;");
                                 $("#divResultadoAtores").css("border", "solid 0px");
                                 $("#divResultadoAutores").html(resultado);
                                 $("#divResultadoAutores").css("background-color", "#ffd6cc");

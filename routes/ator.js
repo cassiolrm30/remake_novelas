@@ -1,6 +1,7 @@
 const express = require("express");
 const service = require("../services/atorService");
 const router  = express.Router();
+const upload  = require("../middlewares/uploadImagem");
 
 /*async function getNextId()
 {

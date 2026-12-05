@@ -1,6 +1,5 @@
 var atores = [];
-
-atores.push( {"id":  "1", "nomeCompleto": "Sônia Maria Vieira Gonçalves", 		 	"nomeArtistico": "Susana Vieira", 			"dataNascimento": "1942-08-23", "dataFalecimento": null, 		 "cidadeNatal": "SÃO PAULO",			 "uf": "SP", 		"generoId": "1", "etniaId": "2", "faixaEtariaId": "9",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "SUSANA_VIEIRA.jpg",			 "imagemUpload": null} );
+/*atores.push( {"id":  "1", "nomeCompleto": "Sônia Maria Vieira Gonçalves", 		 	"nomeArtistico": "Susana Vieira", 			"dataNascimento": "1942-08-23", "dataFalecimento": null, 		 "cidadeNatal": "SÃO PAULO",			 "uf": "SP", 		"generoId": "1", "etniaId": "2", "faixaEtariaId": "9",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "SUSANA_VIEIRA.jpg",		 "imagemUpload": null} );
 atores.push( {"id":  "2", "nomeCompleto": "Glória Maria Cláudia Pires de Morais", 	"nomeArtistico": "Glória Pires", 			"dataNascimento": "1963-08-23", "dataFalecimento": null, 		 "cidadeNatal": "RIO DE JANEIRO",		 "uf": "RJ", 		"generoId": "1", "etniaId": "2", "faixaEtariaId": "7",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "GLÓRIA_PIRES.jpg",			 "imagemUpload": null} );
 atores.push( {"id":  "3", "nomeCompleto": "José Wilker Almeida", 					"nomeArtistico": "José Wilker", 			"dataNascimento": "1944-08-20", "dataFalecimento": "2014-04-05", "cidadeNatal": "JUAZEIRO DO NORTE",	 "uf": "CE", 		"generoId": "2", "etniaId": "2", "faixaEtariaId": "8",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "JOSÉ_WILKER.jpg",			 "imagemUpload": null} );
 atores.push( {"id":  "4", "nomeCompleto": "Carlos Eduardo Moliterno", 				"nomeArtistico": "Kadu Moliterno", 			"dataNascimento": "1952-06-01", "dataFalecimento": null, 		 "cidadeNatal": "ALTINÓPOLIS",			 "uf": "SP", 		"generoId": "2", "etniaId": "2", "faixaEtariaId": "8",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "KADU_MOLITERNO.jpg",			 "imagemUpload": null} );
@@ -59,4 +58,208 @@ atores.push( {"id": "81", "nomeCompleto": "Paloma Marcos Sanches Silva", 			"nom
 atores.push( {"id": "82", "nomeCompleto": "Jéssica Ellen Dias da Costa", 			"nomeArtistico": "Jéssica Ellen", 			"dataNascimento": "1992-06-16", "dataFalecimento": null, 		 "cidadeNatal": "RIO DE JANEIRO", 		 "uf": "RJ", 		"generoId": "1", "etniaId": "4", "faixaEtariaId": "3",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "JÉSSICA_ELLEN.jpg", 			 "imagemUpload": null} );
 atores.push( {"id": "83", "nomeCompleto": "Rodrigo Alcazar Faro", 					"nomeArtistico": "Rodrigo Faro", 			"dataNascimento": "1973-10-20", "dataFalecimento": null, 		 "cidadeNatal": "SÃO PAULO", 			 "uf": "SP", 		"generoId": "2", "etniaId": "2", "faixaEtariaId": "6",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "RODRIGO_FARO.jpg", 			 "imagemUpload": null} );
 atores.push( {"id": "84", "nomeCompleto": "Sheron Mancilha Menezes", 				"nomeArtistico": "Sheron Menezes", 			"dataNascimento": "1983-11-26", "dataFalecimento": null,		 "cidadeNatal": "PORTO ALEGRE", 		 "uf": "RS", 		"generoId": "1", "etniaId": "4", "faixaEtariaId": "4",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "SHERON_MENEZES.jpg", 		 "imagemUpload": null} );
-atores.push( {"id": "85", "nomeCompleto": "Elizabeth Miessa", 						"nomeArtistico": "Beth Goulart", 			"dataNascimento": "1961-01-25", "dataFalecimento": null, 		 "cidadeNatal": "RIO DE JANEIRO", 		 "uf": "RJ", 		"generoId": "1", "etniaId": "2", "faixaEtariaId": "7",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "BETH_GOULART.jpg", 			 "imagemUpload": null} );
+atores.push( {"id": "85", "nomeCompleto": "Elizabeth Miessa", 						"nomeArtistico": "Beth Goulart", 			"dataNascimento": "1961-01-25", "dataFalecimento": null, 		 "cidadeNatal": "RIO DE JANEIRO", 		 "uf": "RJ", 		"generoId": "1", "etniaId": "2", "faixaEtariaId": "7",  "faixaPesoId": "2", "faixaEstaturaId": "3", "imagemFoto": "BETH_GOULART.jpg", 			 "imagemUpload": null} );*/
+
+function GETALL()
+{
+    let resultado = { "dados": [], "mensagem": null };
+
+    jQuery.ajax
+    ({
+        type: "GET",
+        dataType: "json",
+        url: URL + "ator",
+        async: false,
+        success: function(data)
+        {
+			//debugger;
+            data = data.sort((a, b) => a.nomeArtistico.localeCompare(b.nomeArtistico));
+            for (let i = 0; i < data.length; i++)
+                resultado.dados.push({ "Id": data[i]._id, "Nome": data[i].nomeArtistico.toUpperCase(), "ImagemFoto": data[i].imagemFoto });
+        },
+        error: function(e)
+        {
+			//debugger;
+            console.log(e);
+            resultado = { "dados": [], "mensagem": "ERRO INTERNO:\n" + e.message };
+        }
+    });
+
+    return resultado;
+}
+
+function GET(ID)
+{
+	let resultado = { "dados": null, "mensagem": null };
+
+	jQuery.ajax
+	({
+		type: "GET",
+		dataType: "json",
+		url: URL + "ator/" + ID,
+		async: false,
+		success: function (data)
+		{
+			//debugger;
+			resultado.dados = data;
+		},
+		error: function (e)
+		{
+			//debugger;
+			console.log(e);
+			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
+		}
+	});
+
+	return resultado;
+}
+
+function GETPESSOA(CPF)
+{
+	let resultado = { "dados": null, "mensagem": null };
+
+	jQuery.ajax
+	({
+		type: "GET",
+		dataType: "json",
+		url: URL + "pessoa/cpf/" + CPF,
+		async: false,
+		success: function (data)
+		{
+			//debugger;
+			if (data.status == 200)
+				resultado.dados = data.registro;
+			else
+				resultado.mensagem = data.mensagem;
+		},
+		error: function (e)
+		{
+			//debugger;
+			resultado = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.message };
+		}
+	});
+
+	return resultado;
+}
+
+function SAVE(typeAJAX, request)
+{
+	let response = { "dados": null, "mensagem": null, "status": null };
+	//debugger;
+	$.ajax
+	({
+		type: typeAJAX,
+		contentType: "application/json",
+		url: URL + "ator/" + (typeAJAX == "PATCH" ? request._id : ""),
+		data: JSON.stringify(request),
+		async: false,
+		success: function (data)
+		{
+			//debugger;
+			response = { "dados": data.registro, "mensagem": data.mensagem, "status": data.status };
+		},
+		error: function (e)
+		{
+			//console.log(e);
+			debugger;
+			response = { "dados": e, "mensagem": "ERRO INTERNO:\n" + e.responseText, "status": 500 };
+		}
+	});
+
+	return response;
+}
+
+async function SAVEIMAGE(_id, imagemFoto)
+{
+    let response = { dados: null, mensagem: null };
+
+    if (!imagemFoto)
+    {
+        response.mensagem = "Nenhuma imagem selecionada.";
+        return response;
+    }
+
+    const formData = new FormData();
+
+    // imagemFoto deve ser um objeto File
+    formData.append("imagem", imagemFoto);
+
+    try
+    {
+		debugger;
+        const data = await $.ajax
+        ({
+            type: "PATCH",
+            url: URL + "ator/" + _id + "/imagem",
+            data: formData,
+
+            // Fundamental para o envio de arquivos
+            processData: false,
+            contentType: false,
+
+            success: function(data)
+            {
+				debugger;
+		        response = { dados: data.registro, mensagem: data.mensagem };
+				//alert(response.mensagem);
+            }
+        });
+    }
+    catch (e)
+    {
+		debugger;
+        response = { dados: e, mensagem: "ERRO INTERNO:\n" + e.responseText };
+    }
+
+	return response;
+}
+
+async function DELETE(_id)
+{
+    const response = await fetch(URL + "ator/" + _id, { method: "DELETE" });
+    if (!response.ok)
+        throw new Error("Erro HTTP: " + response.status);
+    return await response.json();
+}
+
+function geraNumeroRomano(numero)
+{
+	const valores = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
+	const simbolos = ["M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"];
+	let resultado = "";
+
+	for (let i = 0; i < valores.length; i++)
+	{
+		while (numero >= valores[i])
+		{
+			resultado += simbolos[i];
+			numero -= valores[i];
+		}
+	}
+
+	return resultado;
+}
+
+function geraCPFMock()
+{
+	const agora = new Date();
+	const formato = "AAABBBCCCDD";
+	const min = 100;
+	const max = 999;
+	const sequencial = Math.floor(Math.random() * (max - min) + min) + 1;
+	const data = agora.toLocaleDateString('pt-BR');
+	let resultado = formato;
+
+	resultado = resultado.replace("AAABBB", data.substring(6,10) + data.substring(3,5));
+	resultado = resultado.replace("CCCDD", data.substring(0,2) + sequencial.toString());
+	resultado = resultado.substring(0,3)+"."+resultado.substring(3,6)+"."+resultado.substring(6,9)+"-"+resultado.substring(9,11);
+	return resultado;
+}
+
+function geraNomeCompletoMock()
+{
+	const min = 1;
+	const max = (new Date()).getFullYear();
+	const numero = Math.floor(Math.random() * (max - min) + min) + 1;
+	return "ATOR " + geraNumeroRomano(numero) + " - " + numero.toString();
+}
