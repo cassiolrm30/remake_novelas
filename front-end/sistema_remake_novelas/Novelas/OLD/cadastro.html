@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+		<link rel="stylesheet" href="../css/bootstrap_3_4_1.min.css">
+		<script src="../js/funcoes_gerais.js"></script>
+		<script src="../js/jquery3-4-1.min.js"></script>
+		<script src="../carga/autores.js"></script>
+		<script src="../carga/novelas.js"></script>
+		<script src="../carga/versoesNovelas.js"></script>
+		<script src="../carga/personagens.js"></script>
+		<script src="../js/tabela_editavel.js"></script>
+		<style>
+		.campo_texto
+		{
+			border: solid 1px #000;
+			border-radius: 5px;
+			font-size: 12px;
+			height: 25px;
+			width: 135px;
+			padding: 5px;
+			margin: -4px 0px 0px 0px;
+		}
+
+		.campo_cpf
+		{
+			border: solid 1px #000;
+			border-radius: 5px;
+			font-size: 12px;
+			height: 25px;
+			width: 135px;
+			padding: 5px;
+			margin: -4px 0px 0px 0px;
+		}
+
+		.campo_texto_desabilitado
+		{
+			border: solid 1px #000;
+			border-radius: 5px;
+			font-size: 12px;
+			height: 25px;
+			padding: 5px;
+			color: #000;
+			background-color: silver;
+			margin: -4px 0px 0px 0px;
+		}
+
+		.campo_data
+		{
+			border:solid 1px #000;
+			border-radius: 5px;
+			font-size: 12px;
+			height: 25px;
+			width: 130px;
+			padding: 5px;
+			margin: -4px 0px 0px 0px;
+		}
+
+		.combo
+		{
+			border-color: #000;
+			font-size: 12px;
+			height: 25px;
+			border-radius: 5px;
+			width: 100%;
+			margin: -4px 0px 0px 0px;
+		}
+
+		.autocomplete { position:relative; display:inline-block; }
+
+		.autocomplete-items
+		{
+			position: relative;
+			border: solid 1px #A4A4A4;
+			border-bottom: none;
+			border-top: none;
+			z-index: 99; /*position the autocomplete items to be the same width as the container:*/
+			top: 100%;
+			left: 0;
+			right: 0;
+		}
+
+		.img_tamanho_normal { width:90.85px; height:115px; border:solid 1px #000; }
+		.tabela { border-collapse: collapse; font-family: Arial; font-size: 12px; border: solid 1px #000; width: 100%; }
+		.celulaTitulo { font-weight: bold; color: #FFF; background-color: #000; height: 20px; vertical-align: middle; border: 0px; }
+		.celulaConteudo { padding: 1px 0px 1px 0px; vertical-align: middle; color: #000; }
+		.coluna1 { color: #000; border: 0px; }
+		.colunaAcoes { text-align: center; vertical-align: middle; }
+		.linkTabelaEditavel { cursor: pointer; border: solid 1px #000; height: 17px; width: 17px; }
+		.fieldsetTabelaEditavel { height:155px; padding:0px 5px 0px 5px; }
+		.divExternoTabelaEditavel { overflow-x:scroll; overflow-y:scroll; padding-top:15px; }
+		.divInternoTabelaEditavel { height:104px; margin:-14px 0px 0px 0px; border:solid 1px #000; }
+
+		#btnPessoa { margin:0px 0px 0px 0px; padding:2px 7px 2px 7px; border-radius:5px; cursor:pointer; border:solid 2px #000; background-color:#FBBC05; }
+		#btnSalvar { width:100px; margin:5px 15px 0px 0px; padding:3px 0px 3px 0px; }
+		#btnCancelar { width:100px; margin:5px 0px 0px 15px; padding:3px 0px 3px 0px; }
+		</style>
+	</head>
+	<body>
+		<div class="container body-content">
+			<div style="font-size:12px;width:100%;">
+				<form enctype="multipart/form-data" method="post">
+					<input type="hidden" id="Id" value="">
+					<input type="hidden" id="PessoaId" value="">
+					<input type="hidden" id="hidFaixaEtaria" value="">
+					<input type="hidden" id="hidConteudoArquivo">
+					<div class="form-group" style="padding-top:10px;">
+						<fieldset style="border:solid 1px; border-radius:5px; padding:0px 7px 0px 7px;">
+							<legend style="font-weight:bold; font-size:12px; width:146px; margin:3px; padding:0px 3px 0px 3px; border:solid 0px;">
+							Dados Básicos da Obra:
+							</legend>
+							<div class="row" style="padding:5px;">
+								<div class="col-sm-6">
+									<label for="txtTitulo">Título:</label><br />
+									<input type="text" class="campo_texto" style="width:100%;" maxlength="100" id="txtTituloOriginal" name="txtTituloOriginal">
+								</div>
+								<div class="col-sm-6">
+									<label for="txtTituloProvisorio">Título Provisório:</label><br />
+									<input type="text" class="campo_texto" style="width:100%;" maxlength="100" id="txtTituloProvisorio" name="txtTituloProvisorio">
+								</div>
+							</div>
+							<div class="row" style="padding:5px;">
+								<div class="col-sm-12">
+									<label for="txtSinopse">Sinopse:</label><br />
+									<textarea class="campo_texto" style="height:100%;width:100%;" rows="2" id="txtSinopseConceitual"></textarea>
+								</div>
+							</div>
+						</fieldset>
+						<div class="row" style="padding:10px 0px 0px 0px;">
+							<div class="col-sm-6">
+								<fieldset style="border:solid 1px; border-radius:5px; padding:0px 7px 0px 7px;">
+									<legend style="font-weight:bold; font-size:12px; margin:3px; padding:0px 3px 0px 3px; border:solid 0px; width:126px;">
+									Versões Posteriores:
+									</legend>
+									<div class="row" style="padding:5px;">
+										<div class="col-sm-12">
+											<div class="divExternoTabelaEditavel">
+												<div class="divInternoTabelaEditavel" style="width:650px;">
+													<table id="tblVersoes" class="tabela" style="border:0px;"></table>
+												</div>
+											</div>
+										</div>
+									</div>
+								</fieldset>
+							</div>
+							<div class="col-sm-6">
+								<fieldset style="border:solid 1px; border-radius:5px; padding:0px 7px 0px 7px;">
+									<legend style="font-weight:bold; font-size:12px; margin:3px; padding:0px 3px 0px 3px; border:solid 0px; width:86px;">
+									Personagens:
+									</legend>
+									<div class="row" style="padding:5px;">
+										<div class="col-sm-12">
+										<textarea class="campo_texto" style="height:51px;width:100%;" rows="2" id="txtSinopse"></textarea>
+										</div>
+									</div>
+								</fieldset>
+							</div>
+						</div>
+						<div class="form-group" style="text-align:center;padding:5px 0px 0px 0px;">
+							<button type="button" class="btn btn-primary" id="btnSalvar">Salvar</button>
+							<button type="button" class="btn btn-primary" id="btnCancelar">Cancelar</button>
+						</div>
+					</div>
+				</form>
+			</div>
+		</div>
+		<script>
+		var listagemVersoes 	= new TabelaEditavel(1);
+		var listagemPersonagens = new TabelaEditavel(2);
+		var faixasEtarias = [];
+
+		function obterListagemSelecionada(opcao)
+		{
+			let tabelaEditavel;
+			switch (opcao)
+			{
+				case 1:  tabelaEditavel = listagemVersoes; break;
+				case 2:  tabelaEditavel = listagemPersonagens; break;
+				default: tabelaEditavel = null;
+			}
+			return tabelaEditavel;
+		}
+
+		function salvarLinha(opcao)
+		{
+			let tabelaEditavel = obterListagemSelecionada(opcao);
+			if (validarItemListagem(opcao))
+			{
+				if (tabelaEditavel.PosicaoDaLinhaEmEdicao == -1)
+					tabelaEditavel.incluirLinha(null);
+				else
+				{
+					tabelaEditavel.alterarLinha(tabelaEditavel.PosicaoDaLinhaEmEdicao);
+					//debugger;
+				}
+				$("#btnSalvar").attr("disabled", false);
+			}
+		}
+
+		function editarLinha(opcao, rowIndex)
+		{
+			let tabelaEditavel = obterListagemSelecionada(opcao);
+			tabelaEditavel.editarLinha(rowIndex);
+			$("#btnSalvar").attr("disabled", true);
+		}
+
+		function cancelarEdicao(opcao, linha)
+		{
+			let tabelaEditavel = obterListagemSelecionada(opcao);
+			tabelaEditavel.cancelarEdicao(linha);
+			$("#btnSalvar").attr("disabled", false);
+		}
+
+		function excluirLinha(opcao, r)
+		{
+			if (confirm("Tem certeza que deseja excluir este registro?"))
+			{
+				//debugger;
+				let tabelaEditavel = obterListagemSelecionada(opcao);
+				let pos = r - 2;
+				tabelaEditavel.excluirLinha(r);
+				if (dadosCadastro.Id == 0) return;
+				var id = "0";
+				if (opcao == 1)
+				{
+					if (dadosCadastro.DadosVersoes[pos] != null)
+					{
+						var dadosItem = dadosCadastro.DadosVersoes[pos].split('|');
+						id = dadosItem[dadosItem.length - 1];
+					}
+				}
+				else
+				{
+					if (dadosCadastro.DadosPersonagens[pos] != null)
+					{
+						var dadosItem = dadosCadastro.DadosPersonagens[pos].split('|');
+						var id = dadosItem[dadosItem.length - 1];
+					}
+				}
+				if (id != "0")
+				{
+					idsVersoesExistentes = [];
+					idsPersonagensExistentes = [];
+					getNovela($("#Id").val());
+				}
+			}
+		}
+
+		function montarCombo(opcao)
+		{
+			let data, resultado = "";
+			switch (opcao)
+			{
+				case 1: nome = "Genero"; 	    data = itensComboGeneros; 		 break;
+				case 2: nome = "Etnia"; 		data = itensComboEtnias; 		 break;
+				case 3: nome = "FaixaEtaria";   data = itensComboFaixasEtarias;  break;
+				case 4: nome = "FaixaPeso";     data = itensComboFaixasPeso; 	 break;
+				case 5: nome = "FaixaEstatura"; data = itensComboFaixasEstatura; break;
+				case 6: nome = "VersaoAutor"; 	data = autores;					 break;
+			}
+			resultado += "<select>";
+			resultado += "<option value=''>-- Selecione --</option>";
+			if (opcao == 6)
+			{
+				for (var i = 0; i < data.length; i++)
+				{
+					var nomeAutor = data[i].nomeArtistico.toUpperCase();
+					resultado += "<option value='" + nomeAutor + "'>" + nomeAutor + "</option>";
+				}
+			}
+			else
+			{
+				for (var i = 0; i < data.length; i++)
+				{
+					var dadosItem = data[i].split('|');
+					resultado += "<option value='" + dadosItem[1] + "'>" + dadosItem[1] + "</option>";
+				}
+			}
+			resultado += "</select>";
+			return resultado;
+		}
+
+		function preencherCombo(opcao)
+		{
+			let idCombo = "";
+			let v_option = new Option("-- Selecione --", "");
+			const enums = GETENUMS();
+			if (opcao == 3)
+				faixasEtarias = enums.dados.FAIXA_ETARIA;
+			else
+			{
+				let itens;
+				switch (opcao)
+				{
+					case 1: idCombo = "Genero";        itens = enums.dados.GENERO;    	   break;
+					case 2: idCombo = "Etnia";     	   itens = enums.dados.ETNIA;  		   break;
+					case 4: idCombo = "FaixaPeso";     itens = enums.dados.FAIXA_PESO;     break;
+					case 5: idCombo = "FaixaEstatura"; itens = enums.dados.FAIXA_ESTATURA; break;
+				}
+
+				$("#div" + idCombo).html("<select id='cbo"+idCombo+"' class='combo'></select>");
+				$("#cbo" + idCombo + " option").remove();
+				$("#cbo" + idCombo).prop("disabled", (itens.length == 0));
+				$("#cbo" + idCombo).append(new Option("-- Selecione --", ""));
+				for (const [chave, valor] of Object.entries(itens))
+				{
+					const _valor = (opcao == 1 || opcao == 2 ? valor : valor.descricao);
+					$("#cbo" + idCombo).append(new Option(_valor, _valor));
+				}
+			}
+		}
+
+		function getNovela(id)
+		{
+			const registro = GET(id);
+			if (registro.mensagem != null)
+				alert(registro.mensagem);
+			else
+			{
+				const _dados = registro.dados;
+				$("#Id").val(_dados._id);
+				$("#txtTituloOriginal").val(_dados.tituloOriginal);
+				$("#txtSinopseConceitual").val(_dados.sinopseConceitual);
+				//$("#titulosProvisorios").val(_dados.titulosProvisorios);
+
+				"personagens": [
+								"Personagem I|Características do personagem",
+								"Personagem II|Características do personagem"
+							   ],
+				"titulosProvisorios": ["Título Provisório I", "Título Provisório II"]
+
+				$("#txtCPF").val(_dados.pessoa.CPF);
+				$("#PessoaId").val(_dados.pessoa._id);
+				$("#txtNomeCompleto").val(_dados.pessoa.nomeCompleto);
+				$("#txtDataLancamento").val(_dados.pessoa.dataNascimento.substring(0, 10));
+
+				listagemVersoes.Carga = [];
+				for (let i = 0; i < _dados.versoes.length; i++)
+				{
+					let _nomeAutor = autores[0].nomeArtistico.toUpperCase();
+					if (i == 0)
+					{
+						const _versaoAtual = _dados.versoes[0];
+						$("#cboAutor").val(_versaoAtual.autorId);
+						$("#txtDataLancamento").val(_versaoAtual.dataLancamento);
+						$("#txtQtdCapitulos").val(_versaoAtual.qtdCapitulos);
+					}
+					let item = _dados.versoes[i];
+					let posicao = (i+1) + "ª";
+					dadosCadastro.DadosVersoes.push({
+													  "posicao": posicao, 
+													  "nome": _nomeAutor, 
+													  "dataLancamento": item.dataLancamento,
+													  "qtdCapitulos": item.qtdCapitulos,
+													  "id": item.id
+													});
+					idsVersoesExistentes.push(item.id);
+					datasVersoesExistentes.push(item.dataLancamento);
+					listagemVersoes.Carga.push(posicao+"|"+_nomeAutor+"|"+listagemVersoes.getDataFormatada(item.dataLancamento, true)+"|"+item.qtdCapitulos+"|"+item.id);
+				}
+			}
+		}
+
+		function setNovela()
+		{
+			const typeAJAX = ($("#Id").val() != "") ? "PATCH" : "POST";
+			if ($("#txtTituloOriginal").val().trim() == "")
+			{
+				alert("É necessário preencher o título.");
+				$("#txtTituloOriginal").focus();
+				return;
+			}
+			if ($("#txtSinopseConceitual").val().length > 4000)
+			{
+				alert("Sinopse deve ter no máximo 4000 caracteres.\nDevem ser retirados pelo menos " + ($("#txtSinopse").val().length - 4000) + " caracter(es).");
+				$("#txtSinopseConceitual").focus();
+				return;
+			}
+			
+			linhas = $("#tblVersoes tr");
+			for (let i = 2; i < linhas.length; i++)
+			{
+				let _id = idsVersoesExistentes[i-2]; //linhas[i].cells[4].innerText;
+				let _autorId = "0";
+				for (let j = 0; j < autores.length; j++)
+				{ if (autores[j].nomeArtistico.toUpperCase().indexOf(linhas[i].cells[1].innerText) != -1) { _autorId = autores[j].id; break; }}
+				let _dataLancamento = listagemVersoes.getDataFormatada(linhas[i].cells[2].innerText, false);
+				let _qtdCapitulos = linhas[i].cells[3].innerText;
+				dadosCadastro.DadosVersoes.push({
+													"id": _id,
+													"dataLancamento": _dataLancamento, "qtdCapitulos": _qtdCapitulos, "autorId": _autorId,
+													"versaoOriginalId": dadosCadastro.ID, "imagemLogotipo": null, "elencoCompleto": true
+												});
+			}
+			
+			let _versoesNovelas = [];
+			const dados =
+			{
+				"_id": $("#Id").val(),
+				"tituloOriginal": $("#txtTituloOriginal").val().trim(),
+				"tituloProvisorio": $("#txtTituloProvisorio").val().trim(),
+				"sinopseConceitual": $("#txtSinopseConceitual").val(),
+				"versoes": [],
+				"personagens": [
+								"Personagem I|Características do personagem",
+								"Personagem II|Características do personagem"
+							   ],
+				"titulosProvisorios": ["Título Provisório I", "Título Provisório II"]
+			};
+			debugger;
+			const resultado = SAVE(typeAJAX, dados);
+			alert(resultado.dados.message);
+			if (resultado.dados != null)
+				window.location.href = "listagem.html";
+		}
+
+		$("#btnSalvar").click(function () { setNovela(); });
+
+		$("#btnCancelar").click(function () { window.location.href = "listagem.html"; });
+
+		$(document).ready(function ()
+		{
+			$("#txtDataLancamento").blur(function () { getFaixaEtaria(); });
+
+			$("label").css("padding-left", "2px");
+
+			listagemVersoes.Tabela = $("#tblVersoes");
+			listagemVersoes.Rotulos = ["Versão", "Autor", "Lançamento", "Nº Capítulos", ""];
+			listagemVersoes.Larguras = [12, 57, 8, 15, 8];
+			listagemVersoes.Alinhamentos = ["center", "left", "center", "center", "center"];
+			listagemVersoes.Inputs =
+				[
+					"<input type='hidden' value=''>",
+					montarCombo(6),
+					"<input type='date'>",
+					"<input type='number' maxlength='4'>",
+				];
+
+			/*preencherCombo(6);
+			preencherCombo(1);
+			preencherCombo(2);
+			preencherCombo(3);
+			preencherCombo(4);
+			preencherCombo(5);*/
+			if (window.location.href.indexOf('?Id=') != -1)
+			{
+				const URL = window.location.href.split('?Id=');
+				if (URL[1] !== undefined)
+					getNovela(URL[1]);
+			}
+		});
+		</script>
+	</body>
+</html>
